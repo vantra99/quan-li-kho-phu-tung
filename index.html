@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kho phụ tùng ô tô | Đồng bộ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#182230;--muted:#667085;--line:#e4e7ec;--blue:#175cd3;--red:#b42318;--green:#067647}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#101828;color:#fff;padding:20px max(16px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header h1{font-size:22px;margin:0}header p{margin:3px 0 0;color:#d0d5dd;font-size:13px}
+main{max-width:1180px;margin:20px auto;padding:0 14px 40px}.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:15px}.hidden{display:none!important}
+button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}button.secondary{background:#eaf0fb;color:#1849a9}button.danger{background:#b42318}input,select{width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+label{font-size:13px;font-weight:650;display:block;margin:0 0 5px}.field{margin-bottom:11px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.stat{border:1px solid var(--line);border-radius:11px;padding:13px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:24px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row button{flex:0 0 auto}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab{background:#e4e7ec;color:#344054}.tab.active{background:var(--blue);color:white}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:820px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f9fafb;color:var(--muted);font-size:12px;text-transform:uppercase}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;background:#ecfdf3;color:#067647;font-size:12px}.low{background:#fef3f2;color:#b42318}.muted{color:var(--muted)}.notice{padding:11px;background:#fffaeb;color:#93370d;border:1px solid #fedf89;border-radius:8px;font-size:13px}
+#auth{max-width:430px;margin:55px auto}.status{font-size:13px;color:#d0d5dd}.actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){.formgrid{grid-template-columns:1fr}.row>*{flex-basis:100%}.row button{flex:1}}
+</style></head>
+<body>
+<header><div><h1>Quản lý kho phụ tùng ô tô</h1><p>Đồng bộ nhiều thiết bị · Tìm theo mã phụ tùng, mã kho, OEM và tên hàng</p></div><div id="userBar" class="hidden"><span id="userEmail" class="status"></span> <button class="secondary" id="logout">Đăng xuất</button></div></header>
+<main>
+<section id="setup" class="card hidden">
+<h2>Chưa cấu hình kết nối</h2><p>Điền URL và khóa anon/public của dự án Supabase vào file <b>config.js</b>, sau đó tải lại trang.</p>
+</section>
+<section id="auth" class="card hidden">
+<h2>Đăng nhập kho</h2><p class="muted">Tài khoản được tạo trong Supabase Authentication.</p>
+<form id="loginForm"><div class="field"><label>Email</label><input name="email" type="email" required></div><div class="field"><label>Mật khẩu</label><input name="password" type="password" required></div><button style="width:100%">Đăng nhập</button></form>
+<p id="authMsg" class="muted"></p>
+</section>
+<section id="app" class="hidden">
+<div class="grid">
+<div class="stat"><small>Mặt hàng</small><strong id="statItems">0</strong></div>
+<div class="stat"><small>Tổng tồn</small><strong id="statQty">0</strong></div>
+<div class="stat"><small>Vị trí kho</small><strong id="statBins">0</strong></div>
+<div class="stat"><small>Sắp hết / hết hàng</small><strong id="statLow">0</strong></div>
+</div>
+<div class="tabs"><button class="tab active" data-tab="inventory">Danh mục & tồn kho</button><button class="tab" data-tab="moves">Nhập / xuất kho</button><button class="tab" data-tab="history">Lịch sử</button></div>
+<section id="inventory" class="panel">
+<div class="card">
+<div class="row"><div><h2 style="margin:0">Danh mục phụ tùng</h2><span class="muted">Tra cứu theo mã phụ tùng, mã kho, OEM hoặc tên hàng.</span></div><button id="addItem">+ Thêm mặt hàng</button></div>
+<div class="row" style="margin-top:13px"><input id="search" placeholder="VD: 90915-YZZE1, A-01-02, 8-981..., lọc nhớt..."><select id="stockFilter" style="max-width:190px"><option value="all">Tất cả tồn kho</option><option value="low">Sắp hết hàng</option><option value="zero">Hết hàng</option></select></div>
+</div>
+<div class="card hidden" id="itemCard"><h3 id="itemHeading">Thêm phụ tùng</h3><form id="itemForm"><div class="formgrid">
+<div class="field"><label>Mã phụ tùng *</label><input name="part_code" required></div>
+<div class="field"><label>Mã kho *</label><input name="bin_code" required placeholder="A-01-02"></div>
+<div class="field"><label>Tên phụ tùng *</label><input name="name" required></div>
+<div class="field"><label>Mã OEM tương đương</label><input name="oem_codes" placeholder="Mỗi mã cách nhau dấu phẩy"></div>
+<div class="field"><label>Hãng / dòng xe</label><input name="vehicle"></div>
+<div class="field"><label>Đơn vị tính</label><input name="unit" value="Cái"></div>
+<div class="field"><label>Tồn tối thiểu</label><input name="min_qty" type="number" min="0" value="0"></div>
+<div class="field"><label>Tồn đầu kỳ</label><input name="opening_qty" type="number" min="0" value="0"></div>
+<div class="field"><label>Ghi chú</label><input name="note"></div></div><div class="actions"><button>Lưu mặt hàng</button><button type="button" class="secondary" id="cancelItem">Huỷ</button></div></form></div>
+<div class="card tablewrap"><table><thead><tr><th>Mã phụ tùng</th><th>Tên hàng / OEM</th><th>Mã kho</th><th>Hãng / xe</th><th>Tồn</th><th>Tồn tối thiểu</th><th>Thao tác</th></tr></thead><tbody id="itemRows"></tbody></table><p id="noItems" class="muted hidden">Chưa có mặt hàng.</p></div>
+</section>
+<section id="moves" class="panel hidden"><div class="card"><h2 style="margin-top:0">Ghi nhận nhập / xuất</h2><form id="moveForm"><div class="formgrid">
+<div class="field"><label>Loại giao dịch</label><select name="kind"><option value="in">Nhập kho</option><option value="out">Xuất kho</option></select></div>
+<div class="field"><label>Mặt hàng</label><select name="item_id" id="moveItem" required></select></div>
+<div class="field"><label>Số lượng</label><input name="quantity" type="number" min="1" step="1" required></div>
+<div class="field"><label>Ngày</label><input name="move_date" id="moveDate" type="date" required></div>
+<div class="field"><label>Người giao / nhận</label><input name="person"></div>
+<div class="field"><label>Số chứng từ</label><input name="reference"></div></div><div class="field"><label>Ghi chú</label><input name="note"></div><button>Ghi nhận giao dịch</button></form><p class="notice">Không cho phép xuất vượt số lượng tồn hiện tại. Các nhân viên đã đăng nhập sẽ cùng xem dữ liệu chung.</p></div></section>
+<section id="history" class="panel hidden"><div class="card"><div class="row"><h2>Lịch sử nhập xuất</h2><button class="secondary" id="csvHistory">Xuất CSV</button></div><div class="tablewrap"><table><thead><tr><th>Ngày</th><th>Loại</th><th>Mã phụ tùng</th><th>Tên</th><th>Mã kho</th><th>SL</th><th>Người giao / nhận</th><th>Chứng từ</th></tr></thead><tbody id="historyRows"></tbody></table></div><p id="noHistory" class="muted hidden">Chưa có giao dịch.</p></div></section>
+<p class="muted" style="font-size:12px">Dữ liệu dùng chung được lưu trên Supabase. Mỗi nhân viên cần tài khoản đăng nhập riêng. Hãy cấp tài khoản chỉ cho người được phép sử dụng.</p>
+</section>
+</main>
+<script src="./config.js"></script>
+<script>
+let sb=null,items=[],moves=[],editing=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function msg(s){$('authMsg').textContent=s}
+function qty(i){return Number(i.opening_qty||0)+moves.filter(m=>m.item_id===i.id).reduce((n,m)=>n+(m.kind==='in'?1:-1)*Number(m.quantity),0)}
+function switchTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!==tab))}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+async function loadAll(){
+ const [a,b]=await Promise.all([sb.from('parts').select('*').order('part_code'),sb.from('stock_moves').select('*').order('move_date',{ascending:false}).order('created_at',{ascending:false})]);
+ if(a.error||b.error)throw (a.error||b.error);items=a.data||[];moves=b.data||[];render();
+}
+function render(){
+ $('statItems').textContent=items.length;$('statQty').textContent=items.reduce((n,i)=>n+qty(i),0);$('statBins').textContent=new Set(items.map(i=>(i.bin_code||'').toLowerCase())).size;$('statLow').textContent=items.filter(i=>qty(i)<=Number(i.min_qty||0)).length;
+ const q=$('search').value.trim().toLowerCase(),f=$('stockFilter').value;
+ const found=items.filter(i=>(!q||[i.part_code,i.bin_code,i.name,i.oem_codes,i.vehicle].some(v=>String(v||'').toLowerCase().includes(q)))&&(f==='all'||(f==='low'&&qty(i)<=Number(i.min_qty||0))||(f==='zero'&&qty(i)<=0)));
+ $('itemRows').innerHTML=found.map(i=>`<tr><td><b>${esc(i.part_code)}</b></td><td>${esc(i.name)}<small class="muted">OEM: ${esc(i.oem_codes||'—')}</small></td><td><b>${esc(i.bin_code)}</b></td><td>${esc(i.vehicle)}</td><td><b>${qty(i)} ${esc(i.unit)}</b> ${qty(i)<=Number(i.min_qty||0)?'<span class="badge low">Sắp hết</span>':''}</td><td>${i.min_qty||0}</td><td><button class="secondary" onclick="editPart('${i.id}')">Sửa</button> <button class="danger" onclick="delPart('${i.id}')">Xoá</button></td></tr>`).join('');
+ $('noItems').classList.toggle('hidden',found.length>0);
+ $('moveItem').innerHTML=items.map(i=>`<option value="${i.id}">${esc(i.part_code)} — ${esc(i.name)} (${esc(i.bin_code)}) | Tồn ${qty(i)}</option>`).join('');
+ $('historyRows').innerHTML=moves.map(m=>{let i=items.find(x=>x.id===m.item_id)||{};return `<tr><td>${esc(m.move_date)}</td><td><span class="badge ${m.kind==='out'?'low':''}">${m.kind==='in'?'Nhập':'Xuất'}</span></td><td>${esc(i.part_code)}</td><td>${esc(i.name)}</td><td>${esc(i.bin_code)}</td><td>${m.kind==='in'?'+':'−'}${m.quantity}</td><td>${esc(m.person)}</td><td>${esc(m.reference)}</td></tr>`}).join('');
+ $('noHistory').classList.toggle('hidden',moves.length>0);
+}
+function showItem(i){editing=i?.id||null;const f=$('itemForm');f.reset();$('itemHeading').textContent=i?'Sửa mặt hàng':'Thêm mặt hàng';if(i){for(let k of ['part_code','bin_code','name','oem_codes','vehicle','unit','min_qty','opening_qty','note'])f.elements[k].value=i[k]??'';f.elements.opening_qty.disabled=true}else{f.elements.unit.value='Cái';f.elements.min_qty.value=0;f.elements.opening_qty.value=0;f.elements.opening_qty.disabled=false}$('itemCard').classList.remove('hidden')}
+window.editPart=id=>showItem(items.find(i=>i.id===id));
+window.delPart=async id=>{if(moves.some(m=>m.item_id===id)){alert('Mặt hàng đã có giao dịch, không thể xoá để bảo toàn lịch sử.');return}if(confirm('Xoá mặt hàng này?')){let {error}=await sb.from('parts').delete().eq('id',id);if(error)alert(error.message);else await loadAll()}};
+$('addItem').onclick=()=>showItem();$('cancelItem').onclick=()=>{$('itemCard').classList.add('hidden');$('itemForm').reset()};
+$('itemForm').onsubmit=async e=>{e.preventDefault();let f=e.target,d=Object.fromEntries(new FormData(f));d.part_code=d.part_code.trim();d.bin_code=d.bin_code.trim();d.min_qty=Number(d.min_qty||0);if(!editing)d.opening_qty=Number(d.opening_qty||0);else delete d.opening_qty;
+ let dup=items.find(i=>i.part_code.toLowerCase()===d.part_code.toLowerCase()&&i.id!==editing);if(dup){alert('Mã phụ tùng đã tồn tại.');return}
+ let query=editing?sb.from('parts').update(d).eq('id',editing):sb.from('parts').insert(d);let {error}=await query;if(error)alert(error.message);else{$('itemCard').classList.add('hidden');await loadAll()}};
+$('moveDate').value=new Date().toISOString().slice(0,10);
+$('moveForm').onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target)),i=items.find(x=>x.id===d.item_id),n=Number(d.quantity);if(!i||n<1)return;if(d.kind==='out'&&n>qty(i)){alert(`Không đủ tồn. Hiện còn ${qty(i)} ${i.unit}.`);return}
+ let {error}=await sb.from('stock_moves').insert({...d,quantity:n});if(error)alert(error.message);else{e.target.reset();$('moveDate').value=new Date().toISOString().slice(0,10);await loadAll();alert('Đã ghi nhận phiếu.')}};
+$('search').oninput=render;$('stockFilter').onchange=render;
+function exportCSV(){let rows=[['Ngày','Loại','Mã phụ tùng','Tên','Mã kho','Số lượng','Người giao nhận','Chứng từ'],...moves.map(m=>{let i=items.find(x=>x.id===m.item_id)||{};return[m.move_date,m.kind,i.part_code,i.name,i.bin_code,m.quantity,m.person,m.reference]})];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='lich-su-nhap-xuat.csv';a.click();URL.revokeObjectURL(a.href)}
+$('csvHistory').onclick=exportCSV;
+$('logout').onclick=()=>sb.auth.signOut();
+async function start(){
+ if(!window.APP_CONFIG||!APP_CONFIG.url||!APP_CONFIG.anonKey||APP_CONFIG.url.includes('YOUR_')){$('setup').classList.remove('hidden');return}
+ sb=window.supabase.createClient(APP_CONFIG.url,APP_CONFIG.anonKey);
+ const {data:{session}}=await sb.auth.getSession();if(session)showApp(session);
+ sb.auth.onAuthStateChange((_event,session)=>{if(session)showApp(session);else{$('app').classList.add('hidden');$('userBar').classList.add('hidden');$('auth').classList.remove('hidden')}});
+ $('loginForm').onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));msg('Đang đăng nhập...');let {error}=await sb.auth.signInWithPassword({email:d.email,password:d.password});msg(error?error.message:'')};
+}
+async function showApp(session){$('auth').classList.add('hidden');$('setup').classList.add('hidden');$('app').classList.remove('hidden');$('userBar').classList.remove('hidden');$('userEmail').textContent=session.user.email;try{await loadAll()}catch(e){alert('Không tải được dữ liệu: '+e.message)}}
+start();
+</script></body></html>
