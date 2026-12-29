@@ -50,6 +50,40 @@
   .pick-detail span,.pick-detail b{font-size:14px}
   .pick-modal .pick-actions button{min-height:44px}
 }
+
+/* Tối ưu thẻ mã kho trên điện thoại: thông tin kệ, thùng và ghi chú */
+@media(max-width:600px){
+  .warehouse-card{padding:13px;display:flex;flex-direction:column;gap:10px}
+  .warehouse-card .warehouse-head{align-items:center;gap:10px;padding:0 0 10px}
+  .warehouse-card .warehouse-head>div:first-child{min-width:0;flex:1}
+  .warehouse-card .warehouse-total{min-width:96px;padding:8px 9px;flex:0 0 auto}
+  .warehouse-card .warehouse-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;margin-top:9px;padding:9px 10px;background:#edf3fc;border:1px solid #d1def0;border-radius:9px;font-size:14px;line-height:1.5}
+  .warehouse-card .warehouse-location{width:100%;margin-top:0;padding:11px;border-radius:12px}
+  .warehouse-card .warehouse-location>b{font-size:15px;margin-bottom:7px}
+  .warehouse-card .location-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:7px 0 9px}
+  .warehouse-card .location-summary span{justify-content:center;text-align:center;min-width:0;padding:6px 7px;white-space:normal;line-height:1.35}
+  .warehouse-card .boxrow{align-items:flex-start;gap:9px;padding:10px;margin:8px 0 0;border:1px solid #e1e9f4;border-radius:10px;background:#f8fbff}
+  .warehouse-card .boxrow-reserved{background:#fff1f1;border-color:#fecaca}
+  .warehouse-card .boxrow .desc{min-width:0;flex:1 1 55%}
+  .warehouse-card .boxrow .actions{flex:0 1 auto;max-width:46%;justify-content:flex-end}
+  .warehouse-card .boxrow .actions button{min-height:40px;padding:8px 10px;white-space:normal}
+  .warehouse-card .reservation-info{font-size:13px;line-height:1.5;gap:5px 7px}
+  .warehouse-card .field{margin:0;padding-top:2px}
+  .warehouse-card .field>label{font-size:14px;margin-bottom:7px}
+  .warehouse-card .note-card{padding:10px 11px;margin:7px 0;border-radius:10px}
+  .warehouse-card .note-card .note-body{font-size:15px;line-height:1.45}
+  .warehouse-card .note-card .note-meta{font-size:12px;line-height:1.45}
+  .warehouse-card .field>.row{display:flex;flex-direction:row;align-items:stretch;gap:7px;margin-top:8px}
+  .warehouse-card .field>.row>*{flex:1 1 auto;min-width:0;flex-basis:0}
+  .warehouse-card .field>.row input{font-size:16px;min-height:46px}
+  .warehouse-card .field>.row button{flex:0 0 76px;min-height:46px;padding:8px 10px}
+}
+@media(max-width:380px){
+  .warehouse-card .boxrow{flex-wrap:wrap}
+  .warehouse-card .boxrow .actions{max-width:100%;width:100%;justify-content:flex-start}
+  .warehouse-card .boxrow .actions button{flex:1}
+  .warehouse-card .location-summary{grid-template-columns:1fr}
+}
 </style></head><body>
 <header><div class="header-left"><div class="bell-wrap"><button type="button" class="bell-btn" id="notificationBell" aria-label="Thông báo" title="Thông báo">🔔</button><span id="notificationCount" class="bell-count hidden">0</span></div><div><h1>Quản lý kho phụ tùng</h1><p>Tìm mã kho · Vị trí · Thùng hàng · Ghi nhận lấy hàng</p></div></div><div id="userBar" class="hidden"><span class="user-info"><span id="userAvatar" class="avatar" aria-label="Ảnh đại diện"></span><span id="userEmail" class="small"></span></span><button class="secondary" id="logout">Đăng xuất</button></div></header>
 <div id="notificationPanel" class="notification-panel hidden"><div class="notification-head"><b>Ghi chú chung</b><button type="button" class="secondary" id="closeNotifications" style="padding:5px 9px">Đóng</button></div><div id="notificationList"></div></div>
