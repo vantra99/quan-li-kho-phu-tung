@@ -120,6 +120,139 @@
  .warehouse-card .warehouse-total{min-width:82px;padding:7px 6px}
  .warehouse-card .warehouse-total b{font-size:18px!important}
 }
+
+/* UX SYSTEM - WAREHOUSE CARDS V2
+   Chuẩn hóa khoảng cách, căn lề và phân cấp trên desktop/tablet/mobile.
+   Chỉ tác động giao diện thẻ mã kho; không thay đổi nghiệp vụ.
+*/
+#inventoryList{display:flex;flex-direction:column;gap:14px}
+#inventoryList .warehouse-card{
+ box-sizing:border-box;width:100%;min-width:0;margin:0;padding:16px;
+ border:1px solid #c8d6e8;border-radius:14px;
+ background:#f7faff;box-shadow:0 2px 8px rgba(25,55,95,.07);
+}
+#inventoryList .warehouse-card *{box-sizing:border-box}
+#inventoryList .warehouse-head{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+ column-gap:16px;row-gap:10px;padding:2px 0 14px;
+ border-bottom:1px solid #d8e2ef;
+}
+#inventoryList .warehouse-head>div:first-child{min-width:0}
+#inventoryList .warehouse-code-title{margin:0!important;line-height:1.15}
+#inventoryList .warehouse-code-title .bin-code-chip{
+ display:inline-flex;align-items:center;max-width:100%;padding:7px 12px;
+ border:0;border-radius:8px;background:#164b91;color:#fff;
+ font-size:24px;font-weight:900;letter-spacing:.3px;line-height:1.2;
+ overflow-wrap:anywhere;
+}
+#inventoryList .warehouse-identity-line{
+ display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;
+ margin-top:8px;color:#475467;font-size:14px;line-height:1.45;
+}
+#inventoryList .warehouse-identity-line b{font-size:15px;font-weight:800;color:#26384f}
+#inventoryList .warehouse-identity-line span{font-size:13px;color:#667085}
+#inventoryList .warehouse-meta{margin-top:8px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#inventoryList .warehouse-total{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:3px;min-width:112px;padding:10px 12px;margin:0;
+ border:1px solid #b9cbe2;border-radius:10px;background:#fff;text-align:center;
+}
+#inventoryList .warehouse-total b{font-size:21px!important;line-height:1.25;color:#173e78;white-space:nowrap}
+#inventoryList .warehouse-total .small{font-size:12px;line-height:1.3;color:#667085}
+#inventoryList .warehouse-shelf-info{
+ display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;width:100%;
+ margin-top:10px;padding:10px 12px;border:1px solid #d5e0ee;border-radius:9px;
+ background:#fff;color:#344054;font-size:14px;line-height:1.45;
+}
+#inventoryList .warehouse-shelf-info b{font-weight:800;color:#26384f}
+#inventoryList .warehouse-shelf-info .shelf-info-separator{color:#98a8bc}
+#inventoryList .warehouse-location{
+ min-width:0;margin-top:12px;padding:12px;border:1px solid #d5e0ee;
+ border-radius:11px;background:#fff;box-shadow:none;
+}
+#inventoryList .warehouse-location>b{display:block;margin:0 0 8px;color:#173e78;font-size:15px;line-height:1.4}
+#inventoryList .location-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 10px}
+#inventoryList .location-summary span{
+ display:flex;align-items:center;justify-content:center;min-width:0;min-height:34px;
+ padding:6px 9px;border:1px solid #d7e3f2;border-radius:8px;
+ background:#f3f7fc;color:#344f70;font-size:13px;font-weight:750;
+ text-align:center;line-height:1.35;white-space:normal;overflow-wrap:anywhere;
+}
+#inventoryList .location-summary span:last-child{background:#effaf3;border-color:#c4e8d0;color:#17633a}
+#inventoryList .boxrow{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ min-width:0;margin:8px 0 0;padding:11px 0 0;border-top:1px solid #e5ebf3;
+}
+#inventoryList .boxrow .desc{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+#inventoryList .boxrow .desc>b{display:block;font-size:15px;line-height:1.4;color:#25364b}
+#inventoryList .box-remaining{margin-top:6px;font-size:13px}
+#inventoryList .reservation-info{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;margin-top:8px;font-size:13px;line-height:1.5}
+#inventoryList .reservation-info>span:not(.reservation-tag){color:#111827;font-weight:600}
+#inventoryList .reservation-info>span:not(.reservation-tag) b{color:#067647;font-weight:850}
+#inventoryList .reservation-tag{padding:4px 8px;font-size:12px}
+#inventoryList .boxrow .actions{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;gap:8px;max-width:48%}
+#inventoryList .boxrow .actions .badge{white-space:normal;text-align:center;line-height:1.3}
+#inventoryList .boxrow .actions button{
+ min-width:104px;min-height:42px;padding:9px 14px;border-radius:8px;
+ font-size:14px;font-weight:800;white-space:nowrap;
+}
+#inventoryList .boxrow-reserved{margin-top:9px;padding:11px;border:1px solid #f1c9c9;border-radius:9px;background:#fff7f7}
+#inventoryList .boxrow-reserved .box-remaining{background:#fff;border-color:#f0caca}
+#inventoryList .field{min-width:0}
+#inventoryList .field>label{display:block;margin:13px 0 7px;font-size:14px;font-weight:800;color:#344054}
+#inventoryList .note-card{margin:7px 0;padding:10px 11px;border:1px solid #e1e7ef;border-radius:9px;background:#fff}
+#inventoryList .note-card .note-body{font-size:14px;line-height:1.55}
+#inventoryList .note-card .note-meta{font-size:12px;line-height:1.5}
+#inventoryList .field>.row{display:flex;align-items:stretch;gap:8px;margin-top:8px}
+#inventoryList .field>.row input{flex:1 1 auto;min-width:0;min-height:42px;font-size:14px}
+#inventoryList .field>.row button{flex:0 0 auto;min-width:68px;min-height:42px;padding:8px 14px}
+@media(min-width:900px){
+ #inventoryList{gap:16px}
+ #inventoryList .warehouse-card{padding:18px}
+ #inventoryList .warehouse-location{padding:14px}
+}
+@media(max-width:600px){
+ #inventoryList{gap:11px}
+ #inventoryList .warehouse-card{padding:12px;border-radius:12px}
+ #inventoryList .warehouse-head{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  gap:8px;padding-bottom:11px;
+ }
+ #inventoryList .warehouse-head>div:first-child{min-width:0}
+ #inventoryList .warehouse-code-title .bin-code-chip{font-size:22px;padding:7px 10px}
+ #inventoryList .warehouse-identity-line{gap:3px 8px;margin-top:7px;font-size:14px}
+ #inventoryList .warehouse-identity-line b{font-size:14px}
+ #inventoryList .warehouse-identity-line span{font-size:12px}
+ #inventoryList .warehouse-total{min-width:92px;padding:8px 7px}
+ #inventoryList .warehouse-total b{font-size:18px!important}
+ #inventoryList .warehouse-total .small{font-size:11px}
+ #inventoryList .warehouse-shelf-info{gap:5px 7px;margin-top:9px;padding:9px 10px;font-size:13px}
+ #inventoryList .warehouse-location{margin-top:10px;padding:10px}
+ #inventoryList .warehouse-location>b{font-size:14px}
+ #inventoryList .location-summary{gap:6px;margin-bottom:8px}
+ #inventoryList .location-summary span{min-height:34px;padding:6px 7px;font-size:12px}
+ #inventoryList .boxrow{align-items:flex-start;gap:9px;padding-top:10px}
+ #inventoryList .boxrow .desc>b{font-size:14px}
+ #inventoryList .boxrow .actions{flex-direction:column;align-items:stretch;max-width:116px;gap:6px}
+ #inventoryList .boxrow .actions .badge{font-size:11px;padding:4px 6px}
+ #inventoryList .boxrow .actions button{width:100%;min-width:0;min-height:42px;padding:8px 9px;font-size:13px}
+ #inventoryList .boxrow-reserved{padding:9px}
+ #inventoryList .reservation-info{gap:5px 7px;font-size:12px}
+ #inventoryList .field>.row input{font-size:16px;min-height:44px}
+ #inventoryList .field>.row button{min-height:44px}
+}
+@media(max-width:380px){
+ #inventoryList .warehouse-card{padding:10px}
+ #inventoryList .warehouse-head{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ #inventoryList .warehouse-code-title .bin-code-chip{font-size:20px;padding:7px 8px}
+ #inventoryList .warehouse-total{min-width:82px;padding:7px 5px}
+ #inventoryList .warehouse-total b{font-size:16px!important}
+ #inventoryList .warehouse-total .small{font-size:10px}
+ #inventoryList .location-summary{grid-template-columns:1fr}
+ #inventoryList .boxrow .actions{max-width:104px}
+ #inventoryList .boxrow .actions button{font-size:12px}
+}
+
 </style></head><body>
 <header><div class="header-left"><div class="bell-wrap"><button type="button" class="bell-btn" id="notificationBell" aria-label="Thông báo" title="Thông báo">🔔</button><span id="notificationCount" class="bell-count hidden">0</span></div><div><h1>Quản lý kho phụ tùng</h1><p>Tìm mã kho · Vị trí · Thùng hàng · Ghi nhận lấy hàng</p></div></div><div id="userBar" class="hidden"><span class="user-info"><span id="userAvatar" class="avatar" aria-label="Ảnh đại diện"></span><span id="userEmail" class="small"></span></span><button class="secondary" id="logout">Đăng xuất</button></div></header>
 <div id="notificationPanel" class="notification-panel hidden"><div class="notification-head"><b>Ghi chú chung</b><button type="button" class="secondary" id="closeNotifications" style="padding:5px 9px">Đóng</button></div><div id="notificationList"></div></div>
