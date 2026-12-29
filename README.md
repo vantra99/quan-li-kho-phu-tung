@@ -1,30 +1,20 @@
-# Quản lý kho phụ tùng ô tô — bản nhiều người dùng
+# Bản cập nhật quản lý kho phụ tùng
 
-Bản này sử dụng Supabase làm cơ sở dữ liệu dùng chung. Nhân viên đăng nhập trên điện thoại/máy tính và cùng xem dữ liệu.
+## Có trong gói
+- `index.html`: mã nguồn hiện tại, bổ sung nút FILE KIỂM KHO (4 cột; tổng chỉ cộng tồn các thùng, không cộng hàng trên kệ), đổi vị trí từng thùng và toàn bộ thùng theo mã kho.
+- `config.js`: giữ nguyên cấu hình Supabase đã cung cấp.
+- `supabase_upgrade.sql`: tạo hai RPC đổi vị trí. Chỉ quản lý được thao tác; chặn khi có phiếu pending.
+- `supabase_schedule_cleanup.sql`: lịch xóa phiếu approved sau 7 ngày. Notification liên quan sẽ xóa theo FK CASCADE nếu cấu hình hiện tại đúng như đã kiểm tra.
+- `.github/workflows/supabase-backup.yml` và `scripts/backup_supabase_to_drive.py`: sao lưu Google Drive.
 
-## Chức năng
-- Đăng nhập bằng email/mật khẩu Supabase.
-- Danh mục phụ tùng: mã phụ tùng, mã kho, tên, mã OEM tương đương, hãng/xe, đơn vị, tồn tối thiểu, tồn đầu kỳ.
-- Tìm kiếm theo mã phụ tùng, mã kho, mã OEM, tên hàng, hãng/xe.
-- Nhập / xuất kho, cảnh báo không cho xuất vượt tồn ở giao diện.
-- Lịch sử giao dịch, xuất CSV.
-- Dữ liệu tập trung trên Supabase, dùng chung giữa các thiết bị.
+## Cập nhật GitHub
+Thay `index.html` và thêm các file mới. Giữ nguyên `config.js` đang chạy trên GitHub nếu cấu hình trên website khác file này. Không tải `supabase_setup.sql` lên để chạy trên database hiện tại.
 
-## Cài đặt một lần
-1. Tạo tài khoản và project mới tại https://supabase.com.
-2. Trong project, mở **SQL Editor → New query**, dán toàn bộ nội dung `supabase_setup.sql`, rồi nhấn **Run**.
-3. Mở **Project Settings → API** (hoặc API Keys). Sao chép Project URL và khóa `anon` / `publishable` public.
-4. Mở `config.js`, thay:
-   - `YOUR_SUPABASE_PROJECT_URL` bằng Project URL.
-   - `YOUR_SUPABASE_ANON_PUBLIC_KEY` bằng khóa anon/public.
-   Không bao giờ dùng `service_role` / `secret` key trong ứng dụng trình duyệt.
-5. Tạo repository GitHub, tải cả `index.html`, `config.js`, `supabase_setup.sql` lên thư mục gốc.
-6. Vào **Settings → Pages → Deploy from a branch**, chọn `main` và `/ (root)`, Save.
-7. Trong Supabase → **Authentication → Users**, tạo tài khoản email/mật khẩu cho từng nhân viên. Nhân viên mở link GitHub Pages và đăng nhập.
+## SQL
+Chạy `supabase_upgrade.sql` trong Supabase SQL Editor. Chỉ chạy `supabase_schedule_cleanup.sql` sau khi đã bật pg_cron và xác nhận muốn xóa phiếu approved đủ 7 ngày.
 
-## Lưu ý vận hành và bảo mật
-- Chính sách SQL hiện cho phép mọi người dùng đã đăng nhập trong cùng Supabase project xem/sửa/xoá dữ liệu kho. Chỉ tạo tài khoản cho nhân viên được phép truy cập.
-- Nếu nhân viên nghỉ việc, vô hiệu hoá/xoá tài khoản của họ trong Supabase Auth.
-- Bản hiện tại không có phân quyền chủ kho/nhân viên, không có nhật ký ai sửa/xoá bản ghi. Chưa có cơ chế khoá giao dịch đồng thời phía máy chủ; hai người xuất cùng lúc có thể gây rủi ro tồn âm. Nên bổ sung RPC/transaction phía server và vai trò người dùng trước khi dùng ở kho có nhiều giao dịch đồng thời.
-- Ứng dụng chặn xuất vượt tồn ở phía trình duyệt để hỗ trợ thao tác, nhưng đây chưa phải kiểm soát đồng thời đủ an toàn.
-- Sao lưu cơ sở dữ liệu định kỳ trong Supabase.
+## Sao lưu Drive
+Trong GitHub Repository > Settings > Secrets and variables > Actions, tạo 3 secrets: `SUPABASE_DB_URL`, `GOOGLE_SERVICE_ACCOUNT_JSON`, `GOOGLE_DRIVE_FOLDER_ID`. DB URL và service account JSON chỉ lưu trong Secrets, tuyệt đối không commit vào mã nguồn. Chạy workflow thủ công một lần và kiểm tra file trong Drive trước khi tin cậy lịch tự động.
+
+## Giới hạn kiểm thử
+Gói được tạo từ mã nguồn bạn cung cấp; chưa kết nối hoặc chạy trên Supabase/GitHub thật. Hãy kiểm tra website sau deploy và thử trên dữ liệu thử trước khi dùng chính thức.
