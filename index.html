@@ -399,6 +399,151 @@
  .history-slip-datetime{font-size:11px}
 }
 
+
+/* UX FIX - khoảng thở và nút lấy hàng cho từng thùng */
+#inventoryList .warehouse-location{
+  padding:16px!important;
+}
+#inventoryList .boxrow{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(132px,168px)!important;
+  align-items:center!important;
+  gap:16px!important;
+  min-width:0;
+  margin:10px 0 0!important;
+  padding:14px!important;
+  border:1px solid #dce6f1!important;
+  border-radius:13px!important;
+  background:#fbfdff!important;
+  box-shadow:0 2px 6px rgba(25,55,95,.045);
+}
+#inventoryList .boxrow .desc{
+  min-width:0;
+  padding:2px 0;
+}
+#inventoryList .boxrow .desc>b{
+  display:block;
+  margin:0 0 2px;
+  color:#24364b;
+  font-size:17px!important;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+#inventoryList .boxrow .box-remaining{
+  margin-top:8px!important;
+  padding:7px 13px!important;
+  border:1px solid #86dca9!important;
+  border-radius:999px!important;
+  background:#e8fbef!important;
+  color:#17663b!important;
+  font-size:15px!important;
+  line-height:1.35!important;
+  font-weight:850!important;
+}
+#inventoryList .boxrow .actions{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:center!important;
+  gap:9px!important;
+  width:100%;
+  max-width:none!important;
+  min-width:0;
+}
+#inventoryList .boxrow .actions .badge{
+  align-self:flex-end;
+  max-width:100%;
+  padding:7px 12px!important;
+  border:1px solid #c7f0d7;
+  border-radius:999px!important;
+  background:#effcf4;
+  color:#087443;
+  font-size:14px!important;
+  font-weight:750;
+  line-height:1.3!important;
+  text-align:center;
+  white-space:normal;
+}
+#inventoryList .boxrow .actions .badge.wait{
+  border-color:#f5d58a;background:#fffaeb;color:#93370d;
+}
+#inventoryList .boxrow .actions .badge.bad{
+  border-color:#f3b6b2;background:#fff1f0;color:#b42318;
+}
+#inventoryList .boxrow .actions button{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:50px!important;
+  padding:11px 16px!important;
+  border:1px solid #087443!important;
+  border-radius:12px!important;
+  background:linear-gradient(180deg,#0b8a55 0%,#067647 100%)!important;
+  color:#fff!important;
+  box-shadow:0 3px 7px rgba(6,118,71,.18),inset 0 1px 0 rgba(255,255,255,.16);
+  font-size:16px!important;
+  font-weight:850!important;
+  letter-spacing:.1px;
+  line-height:1.2;
+  white-space:nowrap;
+  transition:transform .15s ease,box-shadow .15s ease,filter .15s ease;
+}
+#inventoryList .boxrow .actions button:not(:disabled):active{
+  transform:translateY(1px);
+  box-shadow:0 1px 3px rgba(6,118,71,.16);
+  filter:brightness(.97);
+}
+#inventoryList .boxrow .actions button:disabled{
+  border-color:#cbd5e1!important;
+  background:#e2e8f0!important;
+  color:#64748b!important;
+  box-shadow:none!important;
+}
+#inventoryList .boxrow-reserved{
+  border-color:#f0caca!important;
+  background:#fffafa!important;
+}
+#inventoryList .boxrow-reserved .actions .badge{
+  align-self:stretch;
+}
+@media(max-width:600px){
+  #inventoryList .warehouse-location{padding:12px!important}
+  #inventoryList .boxrow{
+    grid-template-columns:minmax(0,1fr) 112px!important;
+    gap:10px!important;
+    margin-top:9px!important;
+    padding:11px!important;
+    border-radius:11px!important;
+  }
+  #inventoryList .boxrow .desc>b{font-size:15px!important}
+  #inventoryList .boxrow .box-remaining{
+    padding:6px 9px!important;
+    font-size:13px!important;
+  }
+  #inventoryList .boxrow .actions{gap:7px!important}
+  #inventoryList .boxrow .actions .badge{
+    align-self:stretch;
+    padding:6px 7px!important;
+    font-size:11px!important;
+  }
+  #inventoryList .boxrow .actions button{
+    min-height:44px!important;
+    padding:9px 7px!important;
+    border-radius:10px!important;
+    font-size:13px!important;
+  }
+}
+@media(max-width:360px){
+  #inventoryList .boxrow{
+    grid-template-columns:minmax(0,1fr) 102px!important;
+    gap:8px!important;
+    padding:9px!important;
+  }
+  #inventoryList .boxrow .actions button{font-size:12px!important}
+}
+
 </style></head><body>
 <header id="appHeader"><div class="header-top"><div class="header-left"><div><h1>Quản lý kho phụ tùng</h1><p>Tìm mã kho · Vị trí · Thùng hàng · Ghi nhận lấy hàng</p></div></div><div class="header-actions"><div class="bell-wrap"><button type="button" class="bell-btn" id="notificationBell" aria-label="Thông báo" title="Thông báo">🔔</button><span id="notificationCount" class="bell-count hidden">0</span></div><button type="button" class="header-icon-btn hidden" id="logout" aria-label="Đăng xuất" title="Đăng xuất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="userBar" class="header-userbar hidden"><div class="user-info"><span class="avatar-wrap"><span id="userAvatar" class="avatar" aria-label="Ảnh đại diện"></span><span class="avatar-online" aria-label="Đang hoạt động" title="Đang hoạt động"></span></span><span class="user-identity"><strong id="userName"></strong><span id="userEmail" class="small"></span></span></div><p id="roleLabel" class="role-guidance"></p></div></header>
 <div id="notificationPanel" class="notification-panel hidden"><div class="notification-head"><b>Ghi chú chung</b><button type="button" class="secondary" id="closeNotifications" style="padding:5px 9px">Đóng</button></div><div id="notificationList"></div></div>
