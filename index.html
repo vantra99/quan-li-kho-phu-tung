@@ -586,11 +586,12 @@
 .manage-warehouse-location .location-summary span{justify-content:center;min-width:0;text-align:center;padding:7px 10px;font-size:13px;line-height:1.35;white-space:normal}
 .manage-warehouse-location .sub{min-width:0}
 .manage-warehouse-card .managed-box-wrap{margin-top:7px}
-.manage-warehouse-card .managed-box-row{align-items:center;gap:10px;padding:8px 2px}
-.manage-warehouse-card .managed-box-info{min-width:0;flex:1 1 180px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.manage-warehouse-card .managed-box-info>b{overflow-wrap:anywhere}
-.manage-warehouse-card .managed-box-actions{flex:0 1 auto;justify-content:flex-end;gap:7px}
-.manage-warehouse-card .managed-box-actions button{min-height:34px;padding:6px 11px;font-size:12px}
+.manage-warehouse-card .managed-box-row{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:4px;padding:8px 2px}
+.manage-warehouse-card .managed-box-info{min-width:0;flex:0 1 auto;display:flex;align-items:center;gap:4px;flex-wrap:nowrap;color:#667085;font-size:13px;line-height:1.4}
+.manage-warehouse-card .managed-box-info>b{overflow-wrap:anywhere;color:#667085;font-size:13px;font-weight:500}
+.manage-warehouse-card .managed-box-quantity{color:#667085;font-size:13px;font-weight:500;white-space:nowrap}
+.manage-warehouse-card .managed-box-actions{display:flex;flex:0 0 auto;align-items:center;justify-content:flex-start;gap:4px}
+.manage-warehouse-card .managed-box-actions button{flex:0 0 auto;min-height:0;padding:3px 7px;border-radius:6px;font-size:12px;line-height:1.25;font-weight:750;white-space:nowrap}
 @media(max-width:600px){
  .manage-warehouse-card{padding:12px;border-radius:14px;gap:9px}
  .manage-warehouse-head{align-items:center;gap:9px;padding:0 0 11px}
@@ -603,10 +604,10 @@
  .manage-warehouse-location{margin-top:10px;padding:10px;border-radius:12px}
  .manage-warehouse-location .location-summary{gap:6px}
  .manage-warehouse-location .location-summary span{padding:7px 6px;font-size:12px}
- .manage-warehouse-card .managed-box-row{align-items:flex-start;flex-wrap:wrap;padding:9px 2px}
- .manage-warehouse-card .managed-box-info{flex:1 1 100%;gap:7px}
- .manage-warehouse-card .managed-box-actions{width:100%;justify-content:flex-start}
- .manage-warehouse-card .managed-box-actions button{flex:1 1 0;min-height:38px}
+ .manage-warehouse-card .managed-box-row{align-items:center;flex-direction:row;flex-wrap:wrap;gap:4px;padding:8px 2px}
+ .manage-warehouse-card .managed-box-info{flex:0 1 auto;gap:4px}
+ .manage-warehouse-card .managed-box-actions{width:auto;flex:0 0 auto;justify-content:flex-start;gap:4px}
+ .manage-warehouse-card .managed-box-actions button{flex:0 0 auto;min-height:0;padding:3px 7px}
 }
 @media(max-width:380px){
  .manage-warehouse-card{padding:10px}
@@ -716,7 +717,7 @@ function updateAutoBoxCode(){
 }
 function renderManagedBox(b,currentLocation,unit){
  const editing=window.editingBoxId===b.id,mode=window.editingBoxMode;
- let html='<div class="managed-box-wrap"><div class="managed-box-row"><div class="managed-box-info"><b>'+esc(b.box_code)+'</b><span class="box-remaining">Còn '+Number(b.quantity_remaining)+' '+esc(unit||'Cái')+'</span></div>'+(isManager?'<div class="actions managed-box-actions"><button class="secondary" type="button" onclick="moveOneBox(\''+esc(b.id)+'\')">Đổi vị trí</button><button class="secondary" type="button" onclick="editBox(\''+esc(b.id)+'\')">Sửa</button></div>':'')+'</div>';
+ let html='<div class="managed-box-wrap"><div class="managed-box-row"><div class="managed-box-info"><b>'+esc(b.box_code)+'</b><span class="managed-box-quantity">('+Number(b.quantity_remaining)+')</span></div>'+(isManager?'<div class="actions managed-box-actions"><button class="secondary" type="button" onclick="moveOneBox(\''+esc(b.id)+'\')">Đổi vị trí</button><button class="secondary" type="button" onclick="editBox(\''+esc(b.id)+'\')">Sửa</button></div>':'')+'</div>';
  if(editing){html+='<div class="box-inline-editor" data-box-editor="'+esc(b.id)+'"><div class="box-inline-title">'+(mode==='move'?'ĐỔI VỊ TRÍ THÙNG':'SỬA THÔNG TIN THÙNG')+'</div>';
  if(mode==='move'){html+='<div class="box-edit-grid"><div class="box-edit-field"><label>Vị trí hiện tại</label><input value="'+esc(currentLocation)+'" disabled></div><div class="box-edit-field"><label>Vị trí mới</label><input data-box-field="location" value="'+esc(window.boxEditorValues.location)+'" placeholder="Nhập vị trí mới..."></div></div>';}
  else{html+='<div class="box-edit-grid"><div class="box-edit-field"><label>Mã thùng</label><input data-box-field="code" value="'+esc(window.boxEditorValues.code)+'"></div><div class="box-edit-field"><label>Số lượng còn</label><input data-box-field="quantity" type="number" min="0" step="any" value="'+esc(window.boxEditorValues.quantity)+'"></div></div>';}
