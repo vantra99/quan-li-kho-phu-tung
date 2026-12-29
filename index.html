@@ -295,14 +295,61 @@
 #inventoryList .reservation-available{color:#067647}
 @media(max-width:600px){#inventoryList .reservation-info{font-size:13px;gap:4px 0}}
 
+
+
+/* Header tài khoản đồng nhất desktop/mobile */
+#appHeader{display:flex;flex-direction:column;align-items:stretch;gap:15px;padding-top:14px;padding-bottom:14px}
+#appHeader .header-top{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-width:0}
+#appHeader .header-left{flex:1;min-width:0}
+#appHeader .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex:0 0 auto}
+#appHeader .bell-btn,#appHeader .header-icon-btn{width:40px;height:40px;min-width:40px;padding:0;border-radius:11px;display:flex;align-items:center;justify-content:center;background:#fff;color:#344054;border:1px solid #d0d5dd}
+#appHeader .header-icon-btn svg{width:20px;height:20px}
+#appHeader .header-userbar{display:grid;grid-template-columns:minmax(220px,.85fr) minmax(0,2fr);align-items:center;gap:22px;width:100%;min-width:0;padding-top:12px;border-top:1px solid rgba(255,255,255,.16)}
+#appHeader .user-info{display:flex;align-items:center;gap:11px;min-width:0;margin:0}
+#appHeader .avatar-wrap{position:relative;display:inline-flex;flex:0 0 52px;width:52px;height:52px}
+#appHeader .avatar-wrap .avatar{width:52px;height:52px;min-width:52px;font-size:16px}
+#appHeader .avatar-online{position:absolute;top:-1px;right:-1px;width:13px;height:13px;border-radius:50%;background:#22c55e;border:2px solid #101828;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+#appHeader .user-identity{display:flex;flex-direction:column;gap:3px;min-width:0}
+#appHeader .user-identity strong{font-size:15px;line-height:1.3;color:#fff;overflow-wrap:anywhere}
+#appHeader #userEmail{font-size:12px;line-height:1.35;color:#d0d5dd;overflow-wrap:anywhere}
+#appHeader .role-guidance{margin:0;min-width:0;color:#d99a65;font-size:13px;line-height:1.55;font-weight:600;overflow-wrap:anywhere}
+#appHeader .role-guidance::first-line{color:#f0a45e;font-weight:850}
+#appHeader .bell-wrap{position:relative;flex:0 0 auto}
+#appHeader .bell-count{z-index:2}
+.notification-panel{left:auto;right:12px}
+@media(max-width:600px){
+ #appHeader{gap:11px;padding:12px 12px}
+ #appHeader .header-top{gap:8px}
+ #appHeader .header-left h1{font-size:17px}
+ #appHeader .header-left p{font-size:10px;line-height:1.35}
+ #appHeader .header-actions{gap:7px}
+ #appHeader .bell-btn,#appHeader .header-icon-btn{width:36px;height:36px;min-width:36px;border-radius:10px}
+ #appHeader .header-icon-btn svg{width:18px;height:18px}
+ #appHeader .header-userbar{grid-template-columns:minmax(0, .9fr) minmax(0, 1.5fr);gap:10px;padding-top:10px}
+ #appHeader .user-info{gap:7px}
+ #appHeader .avatar-wrap{flex-basis:40px;width:40px;height:40px}
+ #appHeader .avatar-wrap .avatar{width:40px;height:40px;min-width:40px;font-size:13px}
+ #appHeader .avatar-online{width:11px;height:11px;top:0;right:0}
+ #appHeader .user-identity{gap:2px}
+ #appHeader .user-identity strong{font-size:12px;line-height:1.3}
+ #appHeader #userEmail{font-size:10px;line-height:1.3;overflow-wrap:anywhere}
+ #appHeader .role-guidance{font-size:11px;line-height:1.45}
+ .notification-panel{right:8px;left:auto;top:66px}
+}
+@media(max-width:360px){
+ #appHeader .header-userbar{grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:8px}
+ #appHeader .role-guidance{font-size:10px}
+ #appHeader .user-identity strong{font-size:11px}
+ #appHeader #userEmail{font-size:9px}
+}
 </style></head><body>
-<header><div class="header-left"><div class="bell-wrap"><button type="button" class="bell-btn" id="notificationBell" aria-label="Thông báo" title="Thông báo">🔔</button><span id="notificationCount" class="bell-count hidden">0</span></div><div><h1>Quản lý kho phụ tùng</h1><p>Tìm mã kho · Vị trí · Thùng hàng · Ghi nhận lấy hàng</p></div></div><div id="userBar" class="hidden"><span class="user-info"><span id="userAvatar" class="avatar" aria-label="Ảnh đại diện"></span><span id="userEmail" class="small"></span></span><button class="secondary" id="logout">Đăng xuất</button></div></header>
+<header id="appHeader"><div class="header-top"><div class="header-left"><div><h1>Quản lý kho phụ tùng</h1><p>Tìm mã kho · Vị trí · Thùng hàng · Ghi nhận lấy hàng</p></div></div><div class="header-actions"><div class="bell-wrap"><button type="button" class="bell-btn" id="notificationBell" aria-label="Thông báo" title="Thông báo">🔔</button><span id="notificationCount" class="bell-count hidden">0</span></div><button type="button" class="header-icon-btn hidden" id="logout" aria-label="Đăng xuất" title="Đăng xuất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="userBar" class="header-userbar hidden"><div class="user-info"><span class="avatar-wrap"><span id="userAvatar" class="avatar" aria-label="Ảnh đại diện"></span><span class="avatar-online" aria-label="Đang hoạt động" title="Đang hoạt động"></span></span><span class="user-identity"><strong id="userName"></strong><span id="userEmail" class="small"></span></span></div><p id="roleLabel" class="role-guidance"></p></div></header>
 <div id="notificationPanel" class="notification-panel hidden"><div class="notification-head"><b>Ghi chú chung</b><button type="button" class="secondary" id="closeNotifications" style="padding:5px 9px">Đóng</button></div><div id="notificationList"></div></div>
 <main>
 <section id="setup" class="card hidden"><h2>Chưa cấu hình Supabase</h2><p>Giữ nguyên file config.js đang kết nối dự án của bạn, sau đó tải lại trang.</p></section>
 <section id="auth" class="card hidden"><h2>Đăng nhập kho</h2><form id="loginForm"><div class="field"><label>Email</label><input name="email" type="email" required></div><div class="field"><label>Mật khẩu</label><input name="password" type="password" required></div><button style="width:100%">Đăng nhập</button></form><p id="authMsg" class="muted"></p></section>
 <section id="app" class="hidden">
-<div class="tabs"><button class="tab active" data-tab="inventory">Kho hàng</button><button class="tab" data-tab="history">Lịch sử lấy hàng<span id="pendingTabCount" class="tab-count hidden" aria-label="Số phiếu chờ xác nhận">0</span></button><button class="tab manager-only" data-tab="manage">Quản lý kho</button></div><p id="roleLabel" class="notice"></p>
+<div class="tabs"><button class="tab active" data-tab="inventory">Kho hàng</button><button class="tab" data-tab="history">Lịch sử lấy hàng<span id="pendingTabCount" class="tab-count hidden" aria-label="Số phiếu chờ xác nhận">0</span></button><button class="tab manager-only" data-tab="manage">Quản lý kho</button></div>
 <section id="inventory" class="panel"><div class="card"><div class="row"><div><h2 style="margin:0">Tra cứu kho</h2><span class="muted small">Tìm theo mã kho, tên hàng hoặc OEM.</span></div><input id="search" placeholder="Nhập mã kho / tên / OEM..."></div><div id="inventoryCategoryTabs" class="category-tabs"></div></div><div id="inventoryList"></div><p id="emptyInventory" class="muted hidden">Chưa có dữ liệu kho.</p></section>
 <div id="pickModal" class="pick-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pickModalTitle"><div class="pick-modal"><div class="pick-modal-head"><h2 id="pickModalTitle">Lấy hàng</h2><button type="button" class="secondary" id="closePickModal" aria-label="Đóng">Đóng</button></div><div id="pickModalDetails" class="pick-detail"></div><div class="field"><label for="pickQty">Số lượng cần lấy</label><input id="pickQty" type="number" min="1" step="1" inputmode="numeric" placeholder="Để trống nếu lấy hết thùng"></div><button type="button" class="secondary" id="takeWholeBox" style="width:100%" aria-pressed="false">Lấy hết</button><div class="field"><label for="pickNote">Ghi chú khi lấy hàng (không bắt buộc)</label><textarea id="pickNote" rows="3" placeholder="Ví dụ: lấy cho xe Vios, mã lệnh sửa chữa..." data-comment="true"></textarea></div><div class="pick-actions"><button type="button" class="secondary" id="cancelPick">Hủy</button><button type="button" class="good" id="sendPick">Xác nhận lấy hàng</button></div><p class="small muted">Phiếu sẽ chuyển đến quản lý chờ xác nhận. Tồn kho chưa bị trừ.</p></div></div>
 <div id="excelImportModal" class="excel-modal hidden" role="dialog" aria-modal="true" aria-labelledby="excelImportTitle"><div class="excel-modal-card"><div class="excel-modal-head"><h2 id="excelImportTitle" style="margin:0">Kiểm tra dữ liệu Excel</h2><button type="button" class="secondary" id="closeExcelImport">Đóng</button></div><p class="small muted">Mỗi dòng là một lô thùng có cùng mã kho, vị trí và số lượng mỗi thùng. Cột bắt buộc: Mã kho, Vị trí, Số lượng/thùng, Số thùng.</p><div class="field"><label for="excelImportMode">Chế độ cập nhật</label><select id="excelImportMode"><option value="append">2. Cập nhật bổ sung (giữ dữ liệu cũ)</option><option value="overwrite">1. Ghi đè (thay dữ liệu kho cũ của các mã có trong file)</option></select><div id="excelModeHelp" class="notice">Bổ sung thùng mới; không xóa thùng hoặc thay đổi tồn kho hiện tại.</div></div><div id="excelImportSummary" class="notice">Chưa chọn file.</div><div id="excelImportPreview" class="excel-preview"></div><div class="excel-actions"><button type="button" class="secondary" id="cancelExcelImport">Hủy</button><button type="button" id="confirmExcelImport" disabled>Nhập dữ liệu vào kho</button></div><p id="excelImportStatus" class="small muted"></p></div></div>
@@ -406,6 +453,6 @@ const lk=part.id+'|'+normalizeLocation(r.location);let loc=locMap.get(lk);if(!lo
  },{passive:true});
  document.addEventListener('touchcancel',reset,{passive:true});
 })();
-async function start(){if(!window.APP_CONFIG||!APP_CONFIG.url||!APP_CONFIG.anonKey||APP_CONFIG.url.includes('YOUR_')){$('setup').classList.remove('hidden');return}sb=window.supabase.createClient(APP_CONFIG.url,APP_CONFIG.anonKey);let {data:{session}}=await sb.auth.getSession();if(session)await showApp(session);sb.auth.onAuthStateChange(async(_e,s)=>{if(s)await showApp(s);else{$('app').classList.add('hidden');$('userBar').classList.add('hidden');$('auth').classList.remove('hidden')}});$('loginForm').onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));$('authMsg').textContent='Đang đăng nhập...';let {error}=await sb.auth.signInWithPassword({email:d.email,password:d.password});$('authMsg').textContent=error?error.message:''}}
-async function showApp(session){currentUser=session.user;if(!String(currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||'').trim()){let entered=prompt('Lần đầu đăng nhập: vui lòng nhập tên hiển thị của bạn. Tên này sẽ xuất hiện trong ghi chú và lịch sử lấy hàng:');if(entered===null||!entered.trim()){await sb.auth.signOut();notify('Bạn cần nhập tên để sử dụng hệ thống.');return}let {data,error:updateError}=await sb.auth.updateUser({data:{full_name:entered.trim()}});if(updateError){notify('Không lưu được tên: '+updateError.message);return}currentUser=data.user||currentUser;}let {data:role,error}=await sb.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();if(error)return notify('Không đọc được quyền tài khoản: '+error.message);isManager=role?.role==='manager';$('auth').classList.add('hidden');$('setup').classList.add('hidden');$('app').classList.remove('hidden');$('userBar').classList.remove('hidden');$('userEmail').textContent=displayName();renderUserAvatar();$('roleLabel').textContent=isManager?'QUẢN LÝ: được thêm mã kho, vị trí, thùng và xác nhận phiếu lấy hàng.':'NHÂN VIÊN: tra cứu kho, lấy hàng ngay tại từng thùng và xem lịch sử. Quản lý sẽ xác nhận trước khi trừ tồn.';document.querySelectorAll('.manager-only').forEach(x=>x.classList.toggle('hidden',!isManager));try{await loadAll()}catch(e){notify('Không tải được dữ liệu: '+e.message)}}start();
+async function start(){if(!window.APP_CONFIG||!APP_CONFIG.url||!APP_CONFIG.anonKey||APP_CONFIG.url.includes('YOUR_')){$('setup').classList.remove('hidden');return}sb=window.supabase.createClient(APP_CONFIG.url,APP_CONFIG.anonKey);let {data:{session}}=await sb.auth.getSession();if(session)await showApp(session);sb.auth.onAuthStateChange(async(_e,s)=>{if(s)await showApp(s);else{$('app').classList.add('hidden');$('userBar').classList.add('hidden');$('logout').classList.add('hidden');$('auth').classList.remove('hidden')}});$('loginForm').onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));$('authMsg').textContent='Đang đăng nhập...';let {error}=await sb.auth.signInWithPassword({email:d.email,password:d.password});$('authMsg').textContent=error?error.message:''}}
+async function showApp(session){currentUser=session.user;if(!String(currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||'').trim()){let entered=prompt('Lần đầu đăng nhập: vui lòng nhập tên hiển thị của bạn. Tên này sẽ xuất hiện trong ghi chú và lịch sử lấy hàng:');if(entered===null||!entered.trim()){await sb.auth.signOut();notify('Bạn cần nhập tên để sử dụng hệ thống.');return}let {data,error:updateError}=await sb.auth.updateUser({data:{full_name:entered.trim()}});if(updateError){notify('Không lưu được tên: '+updateError.message);return}currentUser=data.user||currentUser;}let {data:role,error}=await sb.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();if(error)return notify('Không đọc được quyền tài khoản: '+error.message);isManager=role?.role==='manager';$('auth').classList.add('hidden');$('setup').classList.add('hidden');$('app').classList.remove('hidden');$('userBar').classList.remove('hidden');$('userName').textContent=displayName();$('userEmail').textContent=currentUser.email||'';$('logout').classList.remove('hidden');renderUserAvatar();$('roleLabel').textContent=isManager?'QUẢN LÝ: Quản lý mã kho, vị trí kệ, thùng hàng và số lượng tồn. Theo dõi hoạt động lấy hàng, kiểm tra và xác nhận phiếu lấy hàng của nhân viên.':'NHÂN VIÊN: Tra cứu mã kho, kiểm tra tồn thực tế, vị trí kệ và số lượng hàng trong thùng. Có thể lấy hàng trực tiếp và theo dõi lịch sử lấy hàng. Quản lý sẽ xác nhận trước khi trừ tồn.';document.querySelectorAll('.manager-only').forEach(x=>x.classList.toggle('hidden',!isManager));try{await loadAll()}catch(e){notify('Không tải được dữ liệu: '+e.message)}}start();
 </script></body></html>
