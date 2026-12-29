@@ -108,6 +108,18 @@
 
 #pullRefreshIndicator{position:fixed;z-index:9999;top:8px;left:50%;transform:translate(-50%,-150%);padding:8px 16px;border-radius:20px;background:#174f91;color:#fff;font-size:13px;font-weight:700;box-shadow:0 3px 12px #17365b33;opacity:0;pointer-events:none;transition:transform .16s ease,opacity .16s ease}
 #pullRefreshIndicator.visible{transform:translate(-50%,0);opacity:1}
+
+/* Giữ ô Tổng tồn ngang hàng với mã kho trên mọi cỡ điện thoại */
+@media(max-width:600px){
+ .warehouse-card .warehouse-head{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+ .warehouse-card .warehouse-head>div:first-child{flex:1 1 auto;min-width:0}
+ .warehouse-card .warehouse-total{flex:0 0 auto;align-self:center;margin:0;min-width:92px}
+}
+@media(max-width:380px){
+ .warehouse-card .warehouse-head{flex-direction:row;align-items:center;gap:6px}
+ .warehouse-card .warehouse-total{min-width:82px;padding:7px 6px}
+ .warehouse-card .warehouse-total b{font-size:18px!important}
+}
 </style></head><body>
 <header><div class="header-left"><div class="bell-wrap"><button type="button" class="bell-btn" id="notificationBell" aria-label="Thông báo" title="Thông báo">🔔</button><span id="notificationCount" class="bell-count hidden">0</span></div><div><h1>Quản lý kho phụ tùng</h1><p>Tìm mã kho · Vị trí · Thùng hàng · Ghi nhận lấy hàng</p></div></div><div id="userBar" class="hidden"><span class="user-info"><span id="userAvatar" class="avatar" aria-label="Ảnh đại diện"></span><span id="userEmail" class="small"></span></span><button class="secondary" id="logout">Đăng xuất</button></div></header>
 <div id="notificationPanel" class="notification-panel hidden"><div class="notification-head"><b>Ghi chú chung</b><button type="button" class="secondary" id="closeNotifications" style="padding:5px 9px">Đóng</button></div><div id="notificationList"></div></div>
