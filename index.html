@@ -373,6 +373,10 @@
 .history-slip-meta-card> b{font-size:14px;color:#475569}
 .history-slip-note{color:#334155;font-size:14px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
 .history-card .manager-feedback{margin-top:10px}
+.history-card-pending{background:#fff1f0;border-color:#fecaca}
+.history-card-approved{background:#f0fdf4;border-color:#bbf7d0}
+.history-card-rejected{background:#fee2e2;border-color:#fca5a5}
+
 @media(max-width:600px){
  .history-card{padding:13px}
  .history-slip-head{font-size:15px;margin-bottom:12px}
@@ -452,7 +456,7 @@ function renderHistory(){
   const created=new Date(r.created_at);
   const time=created.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
   const date=created.toLocaleDateString('vi-VN');
-  return `<div class="item history-card">
+  return `<div class="item history-card history-card-${r.status==='pending'?'pending':r.status==='approved'?'approved':'rejected'}">
    <div class="history-slip-head"><b>PHIẾU LẤY HÀNG</b>${status}</div>
    <div class="history-slip-details">
     <div class="history-slip-row"><span>Vị trí</span><b>${esc(l.location_code||'—')}</b></div>
