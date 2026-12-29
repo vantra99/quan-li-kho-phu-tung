@@ -566,6 +566,58 @@
 .managed-box-wrap{padding:7px 0;border-top:1px solid #e1e9f4}.managed-box-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
 .managed-box-info{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}.managed-box-actions{flex:0 0 auto}.managed-box-actions button{padding:7px 10px;font-size:12px}
 @media(max-width:600px){.box-inline-editor{padding:11px}.box-edit-grid{grid-template-columns:1fr}.box-edit-actions button{flex:1;min-width:0;min-height:42px}.managed-box-row{align-items:flex-start;flex-direction:column}.managed-box-actions{width:100%;display:flex}.managed-box-actions button{flex:1;min-height:40px}}
+
+/* Giao diện quản lý kho: bám sát mẫu tham chiếu, co giãn theo màn hình */
+.manage-warehouse-card{padding:16px;background:linear-gradient(145deg,#edf3ff 0%,#f8fbff 58%,#eaf1ff 100%);border:2px solid #426b9f;border-radius:17px;box-shadow:0 4px 12px rgba(16,42,82,.09);transition:padding .18s ease,border-radius .18s ease}
+.manage-warehouse-head{align-items:center;gap:16px;padding:2px 2px 13px;border-bottom:1px solid #b7c9e5}
+.manage-warehouse-identity{min-width:0;flex:1 1 auto}
+.manage-warehouse-identity .bin-code-chip{display:inline-flex;max-width:100%;overflow-wrap:anywhere}
+.manage-category-label{margin:7px 0 0 8px;color:#174078;font-size:14px;line-height:1.4}
+.manage-part-name{margin-top:5px;color:#344054;font-size:14px}
+.manage-warehouse-total{flex:0 0 auto;min-width:114px;padding:10px 13px}
+.manage-warehouse-total>b{font-size:18px;white-space:normal;overflow-wrap:anywhere}
+.manage-warehouse-actions{display:flex;align-items:center;gap:9px;margin:12px 0 2px}
+.manage-warehouse-actions button{min-height:38px;padding:8px 13px;font-size:13px;transition:background .16s ease,transform .16s ease}
+.manage-warehouse-actions button:active,.managed-box-actions button:active{transform:scale(.98)}
+.manage-warehouse-hint{flex:1 1 190px;min-width:0;line-height:1.45}
+.manage-warehouse-location{margin-top:12px;padding:12px 13px;border-radius:14px;background:rgba(255,255,255,.94);border:1px solid #a9bdd9;box-shadow:0 2px 5px rgba(16,42,82,.05)}
+.manage-warehouse-location> b{font-size:16px;line-height:1.4}
+.manage-warehouse-location .location-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0}
+.manage-warehouse-location .location-summary span{justify-content:center;min-width:0;text-align:center;padding:7px 10px;font-size:13px;line-height:1.35;white-space:normal}
+.manage-warehouse-location .sub{min-width:0}
+.manage-warehouse-card .managed-box-wrap{margin-top:7px}
+.manage-warehouse-card .managed-box-row{align-items:center;gap:10px;padding:8px 2px}
+.manage-warehouse-card .managed-box-info{min-width:0;flex:1 1 180px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.manage-warehouse-card .managed-box-info>b{overflow-wrap:anywhere}
+.manage-warehouse-card .managed-box-actions{flex:0 1 auto;justify-content:flex-end;gap:7px}
+.manage-warehouse-card .managed-box-actions button{min-height:34px;padding:6px 11px;font-size:12px}
+@media(max-width:600px){
+ .manage-warehouse-card{padding:12px;border-radius:14px;gap:9px}
+ .manage-warehouse-head{align-items:center;gap:9px;padding:0 0 11px}
+ .manage-warehouse-total{min-width:96px;max-width:42%;padding:8px 9px;text-align:center}
+ .manage-warehouse-total>b{font-size:16px}
+ .manage-category-label{font-size:13px;margin-left:5px}
+ .manage-warehouse-actions{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:7px;margin-top:10px}
+ .manage-warehouse-actions button{width:100%;min-width:0;min-height:40px;padding:8px 7px;font-size:12px;line-height:1.35;white-space:normal}
+ .manage-warehouse-hint{grid-column:1/-1;font-size:12px}
+ .manage-warehouse-location{margin-top:10px;padding:10px;border-radius:12px}
+ .manage-warehouse-location .location-summary{gap:6px}
+ .manage-warehouse-location .location-summary span{padding:7px 6px;font-size:12px}
+ .manage-warehouse-card .managed-box-row{align-items:flex-start;flex-wrap:wrap;padding:9px 2px}
+ .manage-warehouse-card .managed-box-info{flex:1 1 100%;gap:7px}
+ .manage-warehouse-card .managed-box-actions{width:100%;justify-content:flex-start}
+ .manage-warehouse-card .managed-box-actions button{flex:1 1 0;min-height:38px}
+}
+@media(max-width:380px){
+ .manage-warehouse-card{padding:10px}
+ .manage-warehouse-head{align-items:flex-start}
+ .manage-warehouse-total{min-width:88px;padding:7px 6px}
+ .manage-warehouse-total>b{font-size:15px}
+ .manage-warehouse-actions{grid-template-columns:1fr 1fr}
+ .manage-warehouse-actions button{font-size:11px}
+ .manage-warehouse-location .location-summary{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.manage-warehouse-card,.manage-warehouse-actions button,.managed-box-actions button{transition:none}}
 </style></head><body>
 <header id="appHeader"><div class="header-top"><div class="header-left"><div><h1>Quản lý kho phụ tùng</h1><p>Tìm mã kho · Vị trí · Thùng hàng · Ghi nhận lấy hàng</p></div></div><div class="header-actions"><div class="bell-wrap"><button type="button" class="bell-btn" id="notificationBell" aria-label="Thông báo" title="Thông báo">🔔</button><span id="notificationCount" class="bell-count hidden">0</span></div><button type="button" class="header-icon-btn hidden" id="logout" aria-label="Đăng xuất" title="Đăng xuất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="userBar" class="header-userbar hidden"><div class="user-info"><span class="avatar-wrap"><span id="userAvatar" class="avatar" aria-label="Ảnh đại diện"></span><span class="avatar-online" aria-label="Đang hoạt động" title="Đang hoạt động"></span></span><span class="user-identity"><strong id="userName"></strong><span id="userEmail" class="small"></span></span></div><p id="roleLabel" class="role-guidance"></p></div></header>
 <div id="notificationPanel" class="notification-panel hidden"><div class="notification-head"><b>Ghi chú chung</b><button type="button" class="secondary" id="closeNotifications" style="padding:5px 9px">Đóng</button></div><div id="notificationList"></div></div>
@@ -671,7 +723,37 @@ function renderManagedBox(b,currentLocation,unit){
  html+='<div class="box-edit-actions"><button type="button" class="good" data-save-box="'+esc(b.id)+'" disabled onclick="saveBoxEdit(\''+esc(b.id)+'\')">Xác nhận</button><button type="button" class="secondary" onclick="cancelBoxEdit()">Hủy</button></div></div>';}
  return html+'</div>';
 }
-function renderManage(){categoryTabs('manageCategoryTabs',manageCategory,'setManageCategory');const searchCode=String($('manageStockSearch')?.value||'').trim().toLocaleUpperCase('vi-VN');let filtered=items.filter(i=>(manageCategory==='all'||String(i.category||'')===manageCategory)&&(!searchCode||String(i.bin_code||'').toLocaleUpperCase('vi-VN').includes(searchCode)));updateAutoBoxCode();$('manageList').innerHTML=filtered.map(i=>{let ls=locFor(i.id).map(l=>({location:l,active:activeBoxesFor(l.id)})).filter(x=>x.active.length>0);return `<div class="warehouse-card"><div class="warehouse-head"><div><span class="bin-code-chip">${esc(i.bin_code)}</span>${i.note?`<div class="warehouse-meta"><b>Ghi chú:</b> ${esc(i.note)}</div>`:''}${i.name?` <span>${esc(i.name)}</span>`:''}${i.category?`<div><span class="pill">${esc(i.category)}</span></div>`:''}${isBrakePart(i)?`<div class="warehouse-meta"><b>Hàng trên kệ:</b> ${shelfQty(i)} ${esc(i.unit||'Cái')} <button class="secondary" style="padding:4px 7px;font-size:11px" onclick="adjustShelf('${i.id}')">Điều chỉnh</button></div>`:''}</div><div class="warehouse-total"><b>${qtyItem(i.id)} ${esc(i.unit||'Cái')}</b><div class="small muted">Tổng tồn</div></div></div>${isManager?`<div class="actions" style="margin-top:9px">${`<button class="secondary" style="padding:7px 10px;font-size:12px" onclick="moveAllPartBoxes('${i.id}')">Đổi vị trí toàn bộ thùng</button>`}${(requests.some(r=>r.part_id===i.id)||qtyItem(i.id)>0)?`<button class="secondary" style="padding:7px 10px;font-size:12px" onclick="toggleHidePart('${i.id}',${!i.is_hidden})">${i.is_hidden?"Hiện lại mã kho":"Ẩn mã kho"}</button><span class="small muted">${i.is_hidden?"Đang ẩn":"Không thể xóa: có tồn kho hoặc lịch sử giao dịch"}</span>`:`<button class="danger" style="padding:7px 10px;font-size:12px" onclick="deleteUnusedPart('${i.id}')">Xóa mã kho</button>`}</div>`:''}${ls.map(x=>`<div class="warehouse-location"><b>${esc(x.location.location_code)}</b><div class="location-summary"><span>${x.active.length} thùng</span><span>Tổng số lượng: ${x.active.reduce((sum,b)=>sum+Number(b.quantity_remaining||0),0)} ${esc(i.unit||'Cái')}</span></div><div class="sub">${x.active.map(b=>renderManagedBox(b,x.location.location_code,i.unit)).join('')}</div></div>`).join('')}</div>`}).join('');if(!filtered.length)$('manageList').innerHTML='<div class="notice">Không tìm thấy mã kho phù hợp.</div>'; }
+function renderManage(){
+ categoryTabs('manageCategoryTabs',manageCategory,'setManageCategory');
+ const searchCode=String($('manageStockSearch')?.value||'').trim().toLocaleUpperCase('vi-VN');
+ let filtered=items.filter(i=>(manageCategory==='all'||String(i.category||'')===manageCategory)&&(!searchCode||String(i.bin_code||'').toLocaleUpperCase('vi-VN').includes(searchCode)));
+ updateAutoBoxCode();
+ $('manageList').innerHTML=filtered.map(i=>{
+  let ls=locFor(i.id).map(l=>({location:l,active:activeBoxesFor(l.id)})).filter(x=>x.active.length>0);
+  return `<div class="warehouse-card manage-warehouse-card">
+   <div class="warehouse-head manage-warehouse-head">
+    <div class="manage-warehouse-identity">
+     <span class="bin-code-chip">${esc(i.bin_code)}</span>
+     ${i.category?`<div class="manage-category-label">${esc(i.category)}</div>`:''}
+     ${i.note?`<div class="warehouse-meta"><b>Ghi chú:</b> ${esc(i.note)}</div>`:''}
+     ${i.name?`<div class="manage-part-name">${esc(i.name)}</div>`:''}
+     ${isBrakePart(i)?`<div class="warehouse-meta"><b>Hàng trên kệ:</b> ${shelfQty(i)} ${esc(i.unit||'Cái')} <button class="secondary" style="padding:4px 7px;font-size:11px" onclick="adjustShelf('${i.id}')">Điều chỉnh</button></div>`:''}
+    </div>
+    <div class="warehouse-total manage-warehouse-total"><b>${qtyItem(i.id)} ${esc(i.unit||'Cái')}</b><div class="small muted">Tổng tồn</div></div>
+   </div>
+   ${isManager?`<div class="actions manage-warehouse-actions">
+    <button class="secondary" onclick="moveAllPartBoxes('${i.id}')">Đổi vị trí toàn bộ thùng</button>
+    ${(requests.some(r=>r.part_id===i.id)||qtyItem(i.id)>0)?`<button class="secondary" onclick="toggleHidePart('${i.id}',${!i.is_hidden})">${i.is_hidden?"Hiện lại mã kho":"Ẩn mã kho"}</button><span class="small muted manage-warehouse-hint">${i.is_hidden?"Đang ẩn":"Không thể xóa: có tồn kho hoặc lịch sử giao dịch"}</span>`:`<button class="danger" onclick="deleteUnusedPart('${i.id}')">Xóa mã kho</button>`}
+   </div>`:''}
+   ${ls.map(x=>`<div class="warehouse-location manage-warehouse-location">
+    <b>${esc(x.location.location_code)}</b>
+    <div class="location-summary"><span>${x.active.length} thùng</span><span>Tổng số lượng: ${x.active.reduce((sum,b)=>sum+Number(b.quantity_remaining||0),0)} ${esc(i.unit||'Cái')}</span></div>
+    <div class="sub">${x.active.map(b=>renderManagedBox(b,x.location.location_code,i.unit)).join('')}</div>
+   </div>`).join('')}
+  </div>`;
+ }).join('');
+ if(!filtered.length)$('manageList').innerHTML='<div class="notice">Không tìm thấy mã kho phù hợp.</div>';
+}
 $('newBinCode').addEventListener('input',updateAutoBoxCode);const categoryInput=document.querySelector('#itemForm [name=category]');const boxCountInput=$('boxCountInput'),boxQuantityInput=$('boxQuantityInput');function updateShelfField(){const enabled=String(categoryInput?.value||'').trim().toLocaleUpperCase('vi-VN')==='BỐ THẮNG';$('shelfQtyField').classList.toggle('hidden',!enabled);$('shelfLocationField').classList.toggle('hidden',!enabled);if(!enabled){$('shelfQuantityInput').value='0';$('shelfLocationInput').value='';}boxCountInput.min=enabled?'0':'1';if(!enabled&&Number(boxCountInput.value)<1)boxCountInput.value='1';updateBrakeBoxCountRule();}function updateBrakeBoxCountRule(){const brake=String(categoryInput?.value||'').trim().toLocaleUpperCase('vi-VN')==='BỐ THẮNG';const zero=brake&&boxCountInput.value!==''&&Number(boxCountInput.value)===0;if(zero){boxQuantityInput.value='0';boxQuantityInput.readOnly=true;}else{boxQuantityInput.readOnly=false;}}boxCountInput.addEventListener('input',updateBrakeBoxCountRule);boxCountInput.addEventListener('change',updateBrakeBoxCountRule);categoryInput?.addEventListener('input',updateShelfField);categoryInput?.addEventListener('change',updateShelfField);
 $('itemForm').onsubmit=async e=>{e.preventDefault();if(!isManager)return;let d=Object.fromEntries(new FormData(e.target));d.bin_code=d.bin_code.trim().toLocaleUpperCase('vi-VN');d.name=null;d.note=(d.note||'').trim();d.category=(d.category||'').trim().toLocaleUpperCase('vi-VN')||null;d.shelf_quantity=isBrakePart(d)?Math.max(0,Number(d.shelf_quantity||0)):0;d.shelf_location_code=isBrakePart(d)?normalizeLocation(d.shelf_location_code):null;d.part_code=null;d.vehicle='';d.oem_codes=d.oem_codes.trim().toLocaleUpperCase('vi-VN');d.unit=d.unit.trim().toLocaleUpperCase('vi-VN')||'CÁI';d.min_qty=0;d.opening_qty=0;d.location_code=normalizeLocation(d.location_code);const quantity=Number(d.quantity),boxCount=Number(d.box_count),binCode=d.bin_code,locationCode=d.location_code;if(!Number.isInteger(quantity)||quantity<0)return notify('Số lượng trong mỗi thùng phải là số nguyên không âm.');const brakePart=d.category==='BỐ THẮNG';if(!Number.isInteger(boxCount)||boxCount<(brakePart?0:1)||boxCount>500)return notify(brakePart?'Số thùng Bố thắng phải từ 0 đến 500.':'Số thùng phải là số nguyên từ 1 đến 500.');if(brakePart&&boxCount===0&&quantity!==0)return notify('Nhóm Bố thắng: nếu số thùng bằng 0 thì số lượng/thùng cũng phải bằng 0.');delete d.quantity;delete d.box_count;delete d.location_code;delete d.box_code;let part=items.find(x=>String(x.bin_code||'').toLocaleUpperCase('vi-VN')===binCode);if(!part){const r=await sb.from('parts').insert(d).select().single();if(r.error)return notify(r.error.message);part=r.data;}else {const patch={};if(d.note)patch.note=d.note;if(d.category)patch.category=d.category;if(isBrakePart(d)){patch.shelf_quantity=d.shelf_quantity;if(d.shelf_location_code)patch.shelf_location_code=d.shelf_location_code;}else if(isBrakePart(part)){patch.shelf_quantity=0;patch.shelf_location_code=null;}if(Object.keys(patch).length){const {error:partError}=await sb.from('parts').update(patch).eq('id',part.id);if(partError)return notify('Không cập nhật được mã kho: '+partError.message);part={...part,...patch};}}let loc=locations.find(l=>l.part_id===part.id&&normalizeLocation(l.location_code)===locationCode);if(!loc){const r=await sb.from('inventory_locations').insert({part_id:part.id,location_code:locationCode}).select().single();if(r.error){if(!items.some(x=>x.id===part.id))await sb.from('parts').delete().eq('id',part.id);return notify(r.error.message)}loc=r.data}const existingCodes=boxes.filter(b=>b.part_id===part.id).map(b=>String(b.box_code||''));let seq=1;for(const code of existingCodes){if(code.toLocaleUpperCase('vi-VN').startsWith('TH')&&code.toLocaleUpperCase('vi-VN').endsWith('-'+binCode)){const middle=code.slice(2,code.length-binCode.length-1);if(/^\d+$/.test(middle))seq=Math.max(seq,Number(middle)+1)}}const newBoxes=Array.from({length:boxCount},(_,idx)=>{const n=String(seq+idx).padStart(2,'0');return{part_id:part.id,location_id:loc.id,box_code:`TH${n}-${binCode}`,initial_quantity:quantity,quantity_remaining:quantity}});if(newBoxes.length){const {error:boxError}=await sb.from('inventory_boxes').insert(newBoxes);if(boxError)return notify('Không thể tạo các thùng hàng: '+boxError.message);}e.target.reset();e.target.elements.unit.value='Cái';e.target.elements.box_count.value='1';updateAutoBoxCode();updateShelfField();await loadAll();notify(boxCount===0?`Đã ${items.some(x=>x.id===part.id)?'cập nhật':'tạo'} mã kho ${binCode} tại ${locationCode}. Không tạo thùng; số lượng hàng trên kệ được giữ riêng.`:`Đã ${items.some(x=>x.id===part.id)?'bổ sung':'tạo'} ${boxCount} thùng cho mã kho ${binCode} tại ${locationCode}, mỗi thùng ${quantity} sản phẩm. Mã thùng từ TH${String(seq).padStart(2,'0')}-${binCode} đến TH${String(seq+boxCount-1).padStart(2,'0')}-${binCode}.`)};
 window.deleteUnusedPart=async id=>{if(!isManager)return;const item=items.find(x=>x.id===id);if(!item)return;const typed=prompt(`Chỉ xóa được mã kho chưa từng có phiếu lấy hàng và không còn tồn kho.\n\nĐể xác nhận xóa mã ${item.bin_code}, hãy nhập chính xác mã kho:`);if(typed===null)return;if(typed.trim().toLocaleUpperCase('vi-VN')!==String(item.bin_code||'').toLocaleUpperCase('vi-VN'))return notify('Mã xác nhận không khớp. Chưa xóa dữ liệu.');if(!confirm(`Xóa vĩnh viễn mã kho ${item.bin_code}? Các vị trí, thùng rỗng và ghi chú gắn với mã này cũng sẽ bị xóa. Mã đã có lịch sử giao dịch sẽ bị hệ thống từ chối.`))return;const {data,error}=await sb.rpc('delete_unused_part',{p_part_id:id});if(error)return notify('Không thể xóa mã kho: '+error.message);notify(data||'Đã xóa mã kho.');await loadAll()};
