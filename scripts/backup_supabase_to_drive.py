@@ -1,17 +1,32 @@
 
-import os, json, subprocess, tempfile, hashlib
+import os
+import json
+import subprocess
+import tempfile
+import hashlib
+
 from datetime import datetime, timezone
-from google.oauth2 import service_account
+from google.oauth2.credentials import Credentials
+from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
 DB = os.environ['SUPABASE_DB_URL']
 ROOT = os.environ['GOOGLE_DRIVE_FOLDER_ID']
 
-creds = service_account.Credentials.from_service_account_info(
-    json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_JSON']),
-    scopes=['https://www.googleapis.com/auth/drive']
+SCOPES = ['https://www.googleapis.com/auth/drive']
+
+creds = Credentials.from_authorized_user_info(
+    json.loads(os.environ['GOOGLE_OAUTH_TOKEN_JSON']),
+    scopes=SCOPES
 )
+
+if not creds.valid:
+    if creds.expired and creds.refresh_token:
+        creds.refresh(Request())
+    else:
+        raise RuntimeError("Google OAuth credentials are invalid")
+
 drive = build('drive', 'v3', credentials=creds)
 
 now = datetime.now(timezone.utc)
@@ -19,13 +34,20 @@ stamp = now.strftime('%Y%m%dT%H%M%SZ')
 
 
 def folder(name, parent):
-    q = f"name='{name}' and mimeType='application/vnd.google-apps.folder' and '{parent}' in parents and trashed=false"
-    r = drive.files().list(
-        q=q, fields='files(id,name)', pageSize=100
+    q = (
+        f"name='{name}' and "
+        "mimeType='application/vnd.google-apps.folder' and "
+        f"'{parent}' in parents and trashed=false"
+    )
+
+    result = drive.files().list(
+        q=q,
+        fields='files(id,name)',
+        pageSize=100
     ).execute().get('files', [])
 
-    if r:
-        return r[0]['id']
+    if result:
+        return result[0]['id']
 
     return drive.files().create(
         body={
@@ -38,16 +60,16 @@ def folder(name, parent):
 
 
 def prune(fid, keep):
-    r = drive.files().list(
+    result = drive.files().list(
         q=f"'{fid}' in parents and trashed=false",
         orderBy='createdTime desc',
         fields='files(id,name,createdTime)',
         pageSize=100
     ).execute().get('files', [])
 
-    for f in r[keep:]:
+    for item in result[keep:]:
         drive.files().update(
-            fileId=f['id'],
+            fileId=item['id'],
             body={'trashed': True}
         ).execute()
 
@@ -56,11 +78,13 @@ with tempfile.TemporaryDirectory() as td:
     path = os.path.join(td, f'supabase_{stamp}.dump')
 
     subprocess.run([
-        'pg_dump', DB,
+        'pg_dump',
+        DB,
         '--format=custom',
         '--no-owner',
         '--no-acl',
-        '-f', path
+        '-f',
+        path
     ], check=True)
 
     subprocess.run(
@@ -78,6 +102,7 @@ with tempfile.TemporaryDirectory() as td:
 
     def upload(fid, label):
         name = f'{label}_{stamp}.dump'
+
         drive.files().create(
             body={
                 'name': name,
@@ -91,6 +116,8 @@ with tempfile.TemporaryDirectory() as td:
             fields='id'
         ).execute()
 
+        print(f'Uploaded: {name}')
+
     upload(daily, 'daily')
     prune(daily, 7)
 
@@ -101,3 +128,5 @@ with tempfile.TemporaryDirectory() as td:
     if now.day == 1:
         upload(monthly, 'monthly')
         prune(monthly, 12)
+
+print('BACKUP COMPLETED SUCCESSFULLY')
