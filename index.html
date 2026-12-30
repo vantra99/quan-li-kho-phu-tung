@@ -664,6 +664,28 @@
 }
 @media(prefers-reduced-motion:reduce){.manage-warehouse-card,.manage-warehouse-actions button,.managed-box-actions button{transition:none}}
 
+
+
+/* Riêng thẻ Bố thắng: cho cụm thông tin kệ trải hết chiều ngang thẻ,
+   không bị cột Tổng tồn chiếm mất phần chiều ngang. */
+.manage-warehouse-card .manage-warehouse-head:has(.manage-shelf-summary){
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+}
+.manage-warehouse-card .manage-warehouse-identity:has(.manage-shelf-summary){
+  display:contents;
+}
+.manage-warehouse-card .manage-warehouse-head:has(.manage-shelf-summary) > .manage-warehouse-total{
+  grid-column:2;
+  grid-row:1;
+}
+.manage-warehouse-card .manage-shelf-summary{
+  grid-column:1 / -1;
+  width:100%;
+  min-width:0;
+}
+
 /* Chỉ thẻ Bố thắng trong Quản lý kho: cụm tồn kệ + vị trí + nút sửa */
 .manage-warehouse-card .manage-shelf-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;align-items:center;align-self:stretch;gap:8px;width:100%;min-width:0;box-sizing:border-box;margin-top:10px;padding:9px 10px;border:1px solid #cbdaf0;border-radius:10px;background:#edf3fc}
 .manage-warehouse-card .manage-shelf-value{display:flex;flex-direction:column;gap:3px;min-width:0}
