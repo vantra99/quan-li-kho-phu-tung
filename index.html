@@ -958,7 +958,7 @@ function renderHistory(){
     <div class="history-slip-meta-card"><div class="history-slip-person">${avatarForPerson(r.requester_name||'Nhân viên')}<b>Người lấy: ${esc(r.requester_name||'Chưa cập nhật tên')}</b></div><div class="history-slip-datetime">${time} ${date}</div></div>
     <div class="history-slip-meta-card"><b>Ghi chú</b><div class="history-slip-note">${r.note?esc(r.note):'—'}</div></div>
    </div>
-   ${r.manager_note?`<div class="manager-feedback">Phản hồi/nhận xét của quản lý: ${esc(r.manager_note)}</div>`:''}
+   ${r.manager_note?`<div class="manager-feedback">Nhận xét: ${esc(r.manager_note)}</div>`:''}
    ${isManager&&r.status==='pending'?`<div class="actions" style="margin-top:10px">${isBrakePart(i)?`<button class="good" onclick="approvePick('${r.id}','shelf')">Xác nhận · Chuyển lên kệ</button><button class="good" onclick="approvePick('${r.id}','sale')">Xác nhận · Lấy để bán</button>`:`<button class="good" onclick="approvePick('${r.id}','sale')">Xác nhận và trừ kho</button>`}<button class="danger" onclick="rejectPick('${r.id}')">Từ chối</button></div>`:''}
    ${r.processing_type?`<div class="small muted" style="margin-top:8px">Cách xử lý: ${r.processing_type==='shelf'?'Chuyển lên kệ':'Lấy để bán'}</div>`:''}
   </div>`;
