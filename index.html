@@ -676,6 +676,12 @@
 .manage-warehouse-card .manage-warehouse-identity:has(.manage-shelf-summary){
   display:contents;
 }
+.manage-warehouse-card .manage-warehouse-identity:has(.manage-shelf-summary) > .bin-code-chip{
+  justify-self:start;
+  width:max-content;
+  max-width:100%;
+  box-sizing:border-box;
+}
 .manage-warehouse-card .manage-warehouse-head:has(.manage-shelf-summary) > .manage-warehouse-total{
   grid-column:2;
   grid-row:1;
