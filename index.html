@@ -345,6 +345,25 @@
  #appHeader #userEmail{font-size:9px}
 }
 
+/* FIX CUỐI: bảng thông báo chuông luôn trải rộng theo màn hình */
+#notificationPanel.notification-panel{
+ position:fixed!important;
+ left:12px!important;
+ right:12px!important;
+ width:auto!important;
+ max-width:none!important;
+ box-sizing:border-box!important;
+}
+@media(max-width:600px){
+ #notificationPanel.notification-panel{
+  left:8px!important;
+  right:8px!important;
+  width:auto!important;
+  max-width:none!important;
+  top:calc(env(safe-area-inset-top,0px) + 66px)!important;
+ }
+}
+
 /* PHIẾU LẤY HÀNG - nền sáng, bố cục theo mẫu đã duyệt */
 .history-card{
  box-sizing:border-box;padding:16px;border:1px solid #dbe3ec;border-radius:13px;
