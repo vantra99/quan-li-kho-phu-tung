@@ -853,7 +853,7 @@ function renderManage(){
     <div class="manage-warehouse-identity">
      <span class="bin-code-chip">${esc(i.bin_code)}</span>
      ${i.note?`<div class="warehouse-meta"><b>Ghi chú:</b> ${esc(i.note)}</div>`:''}
-     ${i.category?`<div class="manage-category-label">${esc(i.category)}${String(i.oem_codes||'').trim()?` <span>OEM: ${esc(i.oem_codes)}</span>`:''}</div>`:''}
+     ${(String(i.category||'').trim()||String(i.oem_codes||'').trim())?`<div class="manage-category-label">${String(i.category||'').trim()?esc(i.category):''}${String(i.oem_codes||'').trim()?` <span>OEM: ${esc(i.oem_codes)}</span>`:''}</div>`:'' }
 
     </div>
     <div class="warehouse-total manage-warehouse-total"><b>${qtyItem(i.id)} ${esc(i.unit||'Cái')}</b><div class="small muted">Tổng tồn</div></div>
