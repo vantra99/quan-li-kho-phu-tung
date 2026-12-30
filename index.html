@@ -979,19 +979,20 @@ function exportStocktake(){
  try{
   if(!window.XLSX)throw new Error('Thư viện Excel chưa tải xong. Hãy kiểm tra mạng rồi tải lại trang.');
   if(!Array.isArray(items)||!Array.isArray(boxes))throw new Error('Dữ liệu kho chưa tải xong. Hãy tải lại trang rồi thử lại.');
-  const rows=[['TỒN KHO NGÀY '+new Date().toLocaleDateString('vi-VN')],['Số thứ tự','Mã kho','Tổng số thùng','Tồn kho của mã đó']];
+  const rows=[['TỒN KHO NGÀY '+new Date().toLocaleDateString('vi-VN')],['Số thứ tự','Mã kho','Tổng số thùng','Tồn kho của mã đó','Ghi chú mã kho']];
   const sortedItems=[...items].sort((a,b)=>String(a.bin_code||'').localeCompare(String(b.bin_code||''),'vi',{numeric:true,sensitivity:'base'}));
-  sortedItems.forEach((part,index)=>{
+  sortedItems.forEach(part=>{
    const partBoxes=boxes.filter(box=>box.part_id===part.id);
    const totalBoxes=partBoxes.length;
    const boxStock=partBoxes.reduce((sum,box)=>sum+Math.max(0,Number(box.quantity_remaining||0)),0);
-   rows.push([index+1,part.bin_code||'',totalBoxes,boxStock]);
+   if(boxStock<=0)return;
+   rows.push([rows.length-1,part.bin_code||'',totalBoxes,boxStock,part.note||'']);
   });
-  if(rows.length===2)throw new Error('Chưa có dữ liệu tồn kho để xuất file.');
+  if(rows.length===2)throw new Error('Không có mã kho nào có tổng tồn trong thùng lớn hơn 0.');
   const ws=XLSX.utils.aoa_to_sheet(rows);
-  ws['!cols']=[{wch:12},{wch:24},{wch:20},{wch:24}];
-  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:3}}];
-  ws['!autofilter']={ref:'A2:D'+rows.length};
+  ws['!cols']=[{wch:12},{wch:24},{wch:20},{wch:24},{wch:36}];
+  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:4}}];
+  ws['!autofilter']={ref:'A2:E'+rows.length};
   ws['!freeze']={xSplit:0,ySplit:2};
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,'Tong hop ton kho');
