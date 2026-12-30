@@ -815,9 +815,9 @@ function renderManage(){
    <div class="warehouse-head manage-warehouse-head">
     <div class="manage-warehouse-identity">
      <span class="bin-code-chip">${esc(i.bin_code)}</span>
-     ${i.category?`<div class="manage-category-label">${esc(i.category)}</div>`:''}
-     ${i.note?`<div class="warehouse-meta"><b>Ghi chú:</b> ${esc(i.note)}</div>`:''}
      ${i.name?`<div class="manage-part-name">${esc(i.name)}</div>`:''}
+     ${i.note?`<div class="warehouse-meta"><b>Ghi chú:</b> ${esc(i.note)}</div>`:''}
+     ${i.category?`<div class="manage-category-label">${esc(i.category)}</div>`:''}
      ${isBrakePart(i)?`<div class="manage-shelf-summary"><div class="manage-shelf-value"><span>HÀNG TRÊN KỆ</span><b>${shelfQty(i)} ${esc(i.unit||'Cái')}</b></div><div class="manage-shelf-value"><span>VỊ TRÍ KỆ</span><b>${esc(i.shelf_location_code||'Chưa cập nhật')}</b></div><button type="button" class="secondary manage-shelf-edit" onclick="adjustShelf('${i.id}')" aria-label="Điều chỉnh số lượng và vị trí kệ">Sửa</button></div>`:''}
     </div>
     <div class="warehouse-total manage-warehouse-total"><b>${qtyItem(i.id)} ${esc(i.unit||'Cái')}</b><div class="small muted">Tổng tồn</div></div>
