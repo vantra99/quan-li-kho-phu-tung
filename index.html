@@ -794,6 +794,65 @@ function closePickModal(){ $('pickModal').classList.add('hidden');setWholeBoxSel
 function setWholeBoxSelected(selected){const btn=$('takeWholeBox');btn.classList.toggle('whole-selected',selected);btn.setAttribute('aria-pressed',selected?'true':'false');btn.textContent=selected?'Đã chọn hết':'Lấy hết';}
 $('closePickModal').onclick=closePickModal;$('cancelPick').onclick=closePickModal;$('pickModal').addEventListener('click',e=>{if(e.target===$('pickModal'))closePickModal()});$('takeWholeBox').onclick=()=>{if(!selectedBox)return;const available=availableQty(selectedBox);if(available<1)return notify('Thùng này đã được giữ chỗ hết số lượng. Vui lòng chọn thùng khác.');if($('takeWholeBox').getAttribute('aria-pressed')==='true'){$('pickQty').value='';setWholeBoxSelected(false)}else{$('pickQty').value=String(available);setWholeBoxSelected(true)}};$('pickQty').addEventListener('input',()=>{if(!selectedBox)return;const raw=$('pickQty').value.trim(),available=availableQty(selectedBox);setWholeBoxSelected(raw!==''&&Number.isInteger(Number(raw))&&Number(raw)===available)});
 $('sendPick').onclick=async()=>{if(!selectedItem||!selectedBox)return notify('Không tìm thấy thông tin thùng hàng. Vui lòng mở lại nút Lấy hàng.');let remaining=Number(selectedBox.quantity_remaining),available=availableQty(selectedBox),raw=$('pickQty').value.trim(),n=raw===''?available:Number(raw);if(!Number.isInteger(n)||n<1)return notify('Số lượng lấy phải là số nguyên lớn hơn 0.');if(n>available)return notify(`Số lượng vượt mức cho phép. Thùng này hiện chỉ còn có thể đặt ${available} ${selectedItem.unit||'Cái'}. Vui lòng nhập số lượng nhỏ hơn hoặc bằng ${available}, hoặc chọn thùng khác.`);$('sendPick').disabled=true;let {data,error}=await sb.rpc('create_pick_request',{p_part_id:selectedItem.id,p_location_id:selectedBox.location_id,p_box_id:selectedBox.id,p_quantity:n,p_pick_type:n===remaining?'full':'partial',p_note:$('pickNote').value.trim(),p_requester_email:currentUser.email,p_requester_name:displayName()});$('sendPick').disabled=false;if(error){let msg=String(error.message||'');if(msg.includes('PICK_BOX_NOT_ENOUGH')){const match=msg.match(/PICK_BOX_NOT_ENOUGH:\s*([\s\S]*)/);return notify((match&&match[1]?match[1].trim():'Số lượng còn có thể chọn trong thùng không đủ.')+' Vui lòng nhập số lượng nhỏ hơn hoặc bằng số lượng cho phép, hoặc chọn thùng khác.');}if(msg.includes('PICK_BOX_FULL_RESERVED'))return notify('Thùng này đã có người chọn lấy hết. Số lượng có thể đặt hiện là 0. Vui lòng chuyển sang thùng khác.');return notify('Không gửi được phiếu: '+msg)}notify('Đã gửi phiếu lấy hàng. Số lượng đã được giữ chỗ trong khi chờ quản lý xác nhận.');closePickModal();await loadAll()};
+window.approvePick=async(id,processingType='sale')=>{
+ if(!isManager)return notify('Chỉ quản lý mới được xác nhận phiếu lấy hàng.');
+ const request=requests.find(x=>x.id===id);
+ if(!request||request.status!=='pending')return notify('Phiếu này không còn ở trạng thái chờ xác nhận. Vui lòng tải lại danh sách.');
+ const box=boxes.find(x=>x.id===request.box_id),part=items.find(x=>x.id===request.part_id);
+ if(!box||!part||box.part_id!==part.id)return notify('Không tìm thấy thông tin thùng hoặc mã kho của phiếu này.');
+ const qty=Number(request.quantity),before=Number(box.quantity_remaining||0);
+ if(!Number.isInteger(qty)||qty<1||before<qty)return notify('Số lượng tồn trong thùng không đủ để xác nhận phiếu. Vui lòng tải lại kho.');
+ if(processingType==='shelf'&&!isBrakePart(part))return notify('Chỉ nhóm hàng BỐ THẮNG mới hỗ trợ chuyển hàng lên kệ.');
+ const oldShelf=Number(part.shelf_quantity||0),newShelf=oldShelf+(processingType==='shelf'?qty:0);
+ if(processingType==='shelf'&&(!Number.isFinite(oldShelf)||oldShelf<0))return notify('Số lượng hàng trên kệ hiện không hợp lệ.');
+ const newBoxQty=before-qty;
+ const ok=confirm(processingType==='shelf'?('Xác nhận lấy '+qty+' '+(part.unit||'Cái')+' từ thùng '+(box.box_code||'')+' và chuyển lên kệ?'):('Xác nhận lấy '+qty+' '+(part.unit||'Cái')+' từ thùng '+(box.box_code||'')+' và trừ kho?'));
+ if(!ok)return;
+ const buttons=[...document.querySelectorAll('[onclick*="approvePick"],[onclick*="rejectPick"]')];buttons.forEach(b=>b.disabled=true);
+ let boxChanged=false,partChanged=false;
+ try{
+  const boxUpdate=await sb.from('inventory_boxes').update({quantity_remaining:newBoxQty}).eq('id',box.id).eq('quantity_remaining',before).select('id').maybeSingle();
+  if(boxUpdate.error)throw boxUpdate.error;
+  if(!boxUpdate.data)throw new Error('Số lượng thùng vừa thay đổi. Phiếu chưa được xác nhận; vui lòng tải lại.');
+  boxChanged=true;
+  if(processingType==='shelf'){
+   const partUpdate=await sb.from('parts').update({shelf_quantity:newShelf}).eq('id',part.id).eq('shelf_quantity',oldShelf).select('id').maybeSingle();
+   if(partUpdate.error)throw partUpdate.error;
+   if(!partUpdate.data)throw new Error('Số lượng hàng trên kệ vừa thay đổi. Phiếu chưa được xác nhận.');
+   partChanged=true;
+  }
+  const requestUpdate=await sb.from('pick_requests').update({status:'approved',processing_type:processingType}).eq('id',id).eq('status','pending').select('id').maybeSingle();
+  if(requestUpdate.error)throw requestUpdate.error;
+  if(!requestUpdate.data)throw new Error('Phiếu không còn ở trạng thái chờ xác nhận. Không thể hoàn tất thao tác.');
+  notify(processingType==='shelf'?'Đã xác nhận phiếu và chuyển hàng lên kệ.':'Đã xác nhận phiếu và trừ số lượng trong thùng.');
+  await loadAll();
+ }catch(error){
+  let rollbackError=null;
+  if(partChanged){const rb=await sb.from('parts').update({shelf_quantity:oldShelf}).eq('id',part.id).eq('shelf_quantity',newShelf);if(rb.error)rollbackError=rb.error;}
+  if(boxChanged){const rb=await sb.from('inventory_boxes').update({quantity_remaining:before}).eq('id',box.id).eq('quantity_remaining',newBoxQty);if(rb.error)rollbackError=rollbackError||rb.error;}
+  buttons.forEach(b=>b.disabled=false);
+  notify('Không xác nhận được phiếu: '+(error?.message||error)+(rollbackError?' Lưu ý: cần kiểm tra lại tồn kho vì thao tác hoàn tác gặp lỗi: '+rollbackError.message:''));
+  await loadAll();
+ }
+};
+window.rejectPick=async(id)=>{
+ if(!isManager)return notify('Chỉ quản lý mới được từ chối phiếu lấy hàng.');
+ const request=requests.find(x=>x.id===id);
+ if(!request||request.status!=='pending')return notify('Phiếu này không còn ở trạng thái chờ xác nhận. Vui lòng tải lại danh sách.');
+ if(!confirm('Bạn có chắc chắn muốn từ chối phiếu lấy hàng này? Số lượng giữ chỗ sẽ được giải phóng.'))return;
+ const buttons=[...document.querySelectorAll('[onclick*="approvePick"],[onclick*="rejectPick"]')];buttons.forEach(b=>b.disabled=true);
+ try{
+  const {data,error}=await sb.from('pick_requests').update({status:'rejected'}).eq('id',id).eq('status','pending').select('id').maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error('Phiếu đã được xử lý ở nơi khác. Vui lòng tải lại danh sách.');
+  notify('Đã từ chối phiếu lấy hàng. Số lượng giữ chỗ đã được giải phóng.');
+  await loadAll();
+ }catch(error){
+  buttons.forEach(b=>b.disabled=false);
+  notify('Không từ chối được phiếu: '+(error?.message||error));
+  await loadAll();
+ }
+};
 function renderHistory(){
  let f=$('historyFilter').value;
  let searchCode=String($('historyBoxSearch')?.value||'').trim().toLocaleUpperCase('vi-VN');
