@@ -1,6 +1,6 @@
--- Chạy một lần trong Supabase > SQL Editor > New query.
--- Hai RPC này xử lý phiếu và tồn kho trong cùng một transaction.
--- Chỉ quản lý được xác nhận/từ chối; không cần mở quyền UPDATE trực tiếp cho trình duyệt.
+-- Chạy lại file này trong Supabase > SQL Editor để đồng bộ RPC xác nhận/từ chối.
+-- Xóa cả hai overload cũ để PostgREST không còn báo ambiguous function.
+-- Các thao tác vẫn chạy trong transaction và chỉ quản lý được thực hiện.
 
 create or replace function public.approve_pick_request(
   p_request_id uuid,
@@ -51,7 +51,10 @@ begin
   where id = v_request.part_id
   for update;
 
-  if not found or v_box.part_id <> v_part.id then
+  if not found then
+    raise exception 'PICK_PART_NOT_FOUND: Không tìm thấy mã kho của phiếu.';
+  end if;
+  if v_box.part_id <> v_part.id then
     raise exception 'PICK_PART_MISMATCH: Thùng hàng không khớp với mã kho của phiếu.';
   end if;
 
@@ -87,7 +90,14 @@ begin
 end;
 $$;
 
-create or replace function public.reject_pick_request(p_request_id uuid)
+-- Loại bỏ cả hai phiên bản reject_pick_request cũ, tránh lỗi chọn hàm.
+drop function if exists public.reject_pick_request(uuid);
+drop function if exists public.reject_pick_request(uuid, text);
+
+create function public.reject_pick_request(
+  p_request_id uuid,
+  p_manager_note text
+)
 returns text
 language plpgsql
 security definer
@@ -98,6 +108,10 @@ declare
 begin
   if auth.uid() is null or not public.current_user_is_manager() then
     raise exception 'MANAGER_ONLY: Chỉ quản lý mới được từ chối phiếu.';
+  end if;
+
+  if nullif(trim(coalesce(p_manager_note, '')), '') is null then
+    raise exception 'REJECTION_REASON_REQUIRED: Vui lòng nhập lý do từ chối.';
   end if;
 
   select * into v_request
@@ -113,14 +127,15 @@ begin
   end if;
 
   update public.pick_requests
-  set status = 'rejected'
+  set status = 'rejected',
+      manager_note = trim(p_manager_note)
   where id = v_request.id;
 
-  return 'Đã từ chối phiếu lấy hàng. Số lượng giữ chỗ đã được giải phóng.';
+  return 'Đã từ chối phiếu lấy hàng và giải phóng số lượng giữ chỗ.';
 end;
 $$;
 
 revoke all on function public.approve_pick_request(uuid, text) from public;
-revoke all on function public.reject_pick_request(uuid) from public;
+revoke all on function public.reject_pick_request(uuid, text) from public;
 grant execute on function public.approve_pick_request(uuid, text) to authenticated;
-grant execute on function public.reject_pick_request(uuid) to authenticated;
+grant execute on function public.reject_pick_request(uuid, text) to authenticated;
