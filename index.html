@@ -699,6 +699,18 @@
 .manage-warehouse-card .manage-shelf-value>b{color:#26384f;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 .manage-warehouse-card .manage-shelf-edit{align-self:center;min-width:0;padding:6px 9px;border:1px solid #c5d5eb;border-radius:7px;font-size:12px;line-height:1.2;white-space:nowrap}
 @media(max-width:600px){.manage-warehouse-card .manage-shelf-summary{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto;gap:6px;padding:8px}.manage-warehouse-card .manage-shelf-value>span{font-size:9px}.manage-warehouse-card .manage-shelf-value>b{font-size:13px}.manage-warehouse-card .manage-shelf-edit{padding:6px 8px;font-size:11px}}
+
+/* Mã kho trong tab Quản lý kho: viền chỉ ôm sát nội dung mã, không giãn theo thẻ cha. */
+.manage-warehouse-card .manage-warehouse-identity > .bin-code-chip,
+.manage-warehouse-card .manage-warehouse-identity:has(.manage-shelf-summary) > .bin-code-chip{
+ display:inline-flex!important;
+ width:max-content!important;
+ max-width:100%!important;
+ min-width:0;
+ flex:0 0 auto;
+ justify-self:start;
+ box-sizing:border-box;
+}
 </style></head><body>
 <header id="appHeader"><div class="header-top"><div class="header-left"><div><h1>Quản lý kho phụ tùng</h1><p>Tìm mã kho · Vị trí · Thùng hàng · Ghi nhận lấy hàng</p></div></div><div class="header-actions"><div class="bell-wrap"><button type="button" class="bell-btn" id="notificationBell" aria-label="Thông báo" title="Thông báo">🔔</button><span id="notificationCount" class="bell-count hidden">0</span></div><button type="button" class="header-icon-btn hidden" id="logout" aria-label="Đăng xuất" title="Đăng xuất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="userBar" class="header-userbar hidden"><div class="user-info"><span class="avatar-wrap"><span id="userAvatar" class="avatar" aria-label="Ảnh đại diện"></span><span class="avatar-online" aria-label="Đang hoạt động" title="Đang hoạt động"></span></span><span class="user-identity"><strong id="userName"></strong><span id="userEmail" class="small"></span></span></div><p id="roleLabel" class="role-guidance"></p></div></header>
 <div id="notificationPanel" class="notification-panel hidden"><div class="notification-head"><b>Ghi chú chung</b><button type="button" class="secondary" id="closeNotifications" style="padding:5px 9px">Đóng</button></div><div id="notificationList"></div></div>
