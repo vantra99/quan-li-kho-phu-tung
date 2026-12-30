@@ -577,6 +577,7 @@
 .manage-warehouse-identity{min-width:0;flex:1 1 auto}
 .manage-warehouse-identity .bin-code-chip{display:inline-flex;width:fit-content;max-width:100%;flex:0 0 auto;align-self:flex-start;box-sizing:border-box;overflow-wrap:anywhere}
 .manage-category-label{margin:7px 0 0 8px;color:#174078;font-size:14px;line-height:1.4}
+.manage-oem-label{margin:2px 0 0 8px;color:#64748b;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 .manage-part-name{margin-top:5px;color:#344054;font-size:14px}
 .manage-warehouse-total{flex:0 0 auto;min-width:114px;padding:10px 13px}
 .manage-warehouse-total>b{font-size:18px;white-space:normal;overflow-wrap:anywhere}
@@ -602,6 +603,7 @@
  .manage-warehouse-total{min-width:96px;max-width:42%;padding:8px 9px;text-align:center}
  .manage-warehouse-total>b{font-size:16px}
  .manage-category-label{font-size:13px;margin-left:5px}
+ .manage-oem-label{font-size:12px;margin-left:5px}
  .manage-warehouse-actions{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:7px;margin-top:10px}
  .manage-warehouse-actions button{width:100%;min-width:0;min-height:40px;padding:8px 7px;font-size:12px;line-height:1.35;white-space:normal}
  .manage-warehouse-hint{grid-column:1/-1;font-size:12px}
@@ -853,7 +855,7 @@ function renderManage(){
     <div class="manage-warehouse-identity">
      <span class="bin-code-chip">${esc(i.bin_code)}</span>
      ${i.note?`<div class="warehouse-meta"><b>Ghi chú:</b> ${esc(i.note)}</div>`:''}
-     ${(String(i.category||'').trim()||String(i.oem_codes||'').trim())?`<div class="manage-category-label">${String(i.category||'').trim()?esc(i.category):''}${String(i.oem_codes||'').trim()?` <span>OEM: ${esc(i.oem_codes)}</span>`:''}</div>`:'' }
+     ${String(i.category||'').trim()?`<div class="manage-category-label">${esc(i.category)}</div>`:'' }${String(i.oem_codes||'').trim()?`<div class="manage-oem-label">OEM: ${esc(i.oem_codes)}</div>`:'' }
 
     </div>
     <div class="warehouse-total manage-warehouse-total"><b>${qtyItem(i.id)} ${esc(i.unit||'Cái')}</b><div class="small muted">Tổng tồn</div></div>
