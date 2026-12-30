@@ -985,8 +985,7 @@ function exportStocktake(){
    const partBoxes=boxes.filter(box=>box.part_id===part.id);
    const totalBoxes=partBoxes.length;
    const boxStock=partBoxes.reduce((sum,box)=>sum+Math.max(0,Number(box.quantity_remaining||0)),0);
-   const shelfStock=String(part.category||'').trim().toLocaleUpperCase('vi-VN')==='BỐ THẮNG'?Math.max(0,Number(part.shelf_quantity||0)):0;
-   rows.push([index+1,part.bin_code||'',totalBoxes,boxStock+shelfStock]);
+   rows.push([index+1,part.bin_code||'',totalBoxes,boxStock]);
   });
   if(rows.length===2)throw new Error('Chưa có dữ liệu tồn kho để xuất file.');
   const ws=XLSX.utils.aoa_to_sheet(rows);
