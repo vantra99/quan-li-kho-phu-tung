@@ -809,29 +809,32 @@ window.approvePick=async(id,processingType='sale')=>{
  const ok=confirm(processingType==='shelf'?('Xác nhận lấy '+qty+' '+(part.unit||'Cái')+' từ thùng '+(box.box_code||'')+' và chuyển lên kệ?'):('Xác nhận lấy '+qty+' '+(part.unit||'Cái')+' từ thùng '+(box.box_code||'')+' và trừ kho?'));
  if(!ok)return;
  const buttons=[...document.querySelectorAll('[onclick*="approvePick"],[onclick*="rejectPick"]')];buttons.forEach(b=>b.disabled=true);
- let boxChanged=false,partChanged=false;
+ let requestClaimed=false,boxChanged=false,partChanged=false;
  try{
+  // Claim the pending request first so only one manager can process it.
+  const requestUpdate=await sb.from('pick_requests').update({status:'approved',processing_type:processingType}).eq('id',id).eq('status','pending').select('id').maybeSingle();
+  if(requestUpdate.error)throw requestUpdate.error;
+  if(!requestUpdate.data)throw new Error('Phiếu đã được xử lý hoặc không còn quyền cập nhật. Vui lòng tải lại danh sách và kiểm tra trạng thái phiếu.');
+  requestClaimed=true;
   const boxUpdate=await sb.from('inventory_boxes').update({quantity_remaining:newBoxQty}).eq('id',box.id).eq('quantity_remaining',before).select('id').maybeSingle();
   if(boxUpdate.error)throw boxUpdate.error;
-  if(!boxUpdate.data)throw new Error('Số lượng thùng vừa thay đổi. Phiếu chưa được xác nhận; vui lòng tải lại.');
+  if(!boxUpdate.data)throw new Error('Số lượng thùng vừa thay đổi. Phiếu chưa thể hoàn tất; vui lòng tải lại kho.');
   boxChanged=true;
   if(processingType==='shelf'){
    const partUpdate=await sb.from('parts').update({shelf_quantity:newShelf}).eq('id',part.id).eq('shelf_quantity',oldShelf).select('id').maybeSingle();
    if(partUpdate.error)throw partUpdate.error;
-   if(!partUpdate.data)throw new Error('Số lượng hàng trên kệ vừa thay đổi. Phiếu chưa được xác nhận.');
+   if(!partUpdate.data)throw new Error('Số lượng hàng trên kệ vừa thay đổi. Phiếu chưa thể hoàn tất.');
    partChanged=true;
   }
-  const requestUpdate=await sb.from('pick_requests').update({status:'approved',processing_type:processingType}).eq('id',id).eq('status','pending').select('id').maybeSingle();
-  if(requestUpdate.error)throw requestUpdate.error;
-  if(!requestUpdate.data)throw new Error('Phiếu không còn ở trạng thái chờ xác nhận. Không thể hoàn tất thao tác.');
   notify(processingType==='shelf'?'Đã xác nhận phiếu và chuyển hàng lên kệ.':'Đã xác nhận phiếu và trừ số lượng trong thùng.');
   await loadAll();
  }catch(error){
   let rollbackError=null;
-  if(partChanged){const rb=await sb.from('parts').update({shelf_quantity:oldShelf}).eq('id',part.id).eq('shelf_quantity',newShelf);if(rb.error)rollbackError=rb.error;}
+  if(partChanged){const rb=await sb.from('parts').update({shelf_quantity:oldShelf}).eq('id',part.id).eq('shelf_quantity',newShelf);if(rb.error)rollbackError=rb.error;else if(!rb.data){}}
   if(boxChanged){const rb=await sb.from('inventory_boxes').update({quantity_remaining:before}).eq('id',box.id).eq('quantity_remaining',newBoxQty);if(rb.error)rollbackError=rollbackError||rb.error;}
+  if(requestClaimed){const rb=await sb.from('pick_requests').update({status:'pending',processing_type:null}).eq('id',id).eq('status','approved').eq('processing_type',processingType);if(rb.error)rollbackError=rollbackError||rb.error;}
   buttons.forEach(b=>b.disabled=false);
-  notify('Không xác nhận được phiếu: '+(error?.message||error)+(rollbackError?' Lưu ý: cần kiểm tra lại tồn kho vì thao tác hoàn tác gặp lỗi: '+rollbackError.message:''));
+  notify('Không xác nhận được phiếu: '+(error?.message||error)+(rollbackError?' Cần kiểm tra lại phiếu và tồn kho vì thao tác hoàn tác gặp lỗi: '+rollbackError.message:''));
   await loadAll();
  }
 };
