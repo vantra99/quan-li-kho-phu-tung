@@ -927,7 +927,15 @@ function getLocationFilterGroups(){
   if(!groups.has(code))groups.set(code,[]);
   groups.get(code).push({box,part});
  }
- return [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'vi',{numeric:true,sensitivity:'base'})).map(([code,rows])=>({code,rows:rows.sort((a,b)=>String(a.box.box_code||'').localeCompare(String(b.box.box_code||''),'vi',{numeric:true,sensitivity:'base'}))}));
+ return [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'vi',{numeric:true,sensitivity:'base'})).map(([code,rows])=>({code,rows:rows.sort((a,b)=>{
+  const partCodeA=String(a.part.bin_code||'').trim().toLocaleUpperCase('vi-VN');
+  const partCodeB=String(b.part.bin_code||'').trim().toLocaleUpperCase('vi-VN');
+  const partCompare=partCodeA.localeCompare(partCodeB,'vi',{numeric:true,sensitivity:'base'});
+  if(partCompare!==0)return partCompare;
+  const qtyCompare=Number(a.box.quantity_remaining||0)-Number(b.box.quantity_remaining||0);
+  if(qtyCompare!==0)return qtyCompare;
+  return String(a.box.box_code||'').localeCompare(String(b.box.box_code||''),'vi',{numeric:true,sensitivity:'base'});
+})}));
 }
 function renderLocationFilter(){
  const groups=getLocationFilterGroups(),selected=groups.find(x=>x.code===selectedInventoryLocation)||groups[0]||null;
