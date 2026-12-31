@@ -1045,7 +1045,7 @@ button[aria-busy="true"]{filter:brightness(.88);cursor:progress}
 <section id="setup" class="card hidden"><h2>Chưa cấu hình Supabase</h2><p>Giữ nguyên file config.js đang kết nối dự án của bạn, sau đó tải lại trang.</p></section>
 <section id="auth" class="card hidden"><h2>Đăng nhập kho</h2><form id="loginForm"><div class="field"><label>Email</label><input id="loginEmail" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required placeholder="Nhập địa chỉ email"></div><div class="field"><label>Mật khẩu</label><div class="password-field"><input id="loginPassword" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button type="button" class="password-toggle" data-password-toggle data-password-target="loginPassword" aria-label="Hiện mật khẩu" aria-pressed="false" title="Hiện mật khẩu"><svg class="password-eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="password-eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.6 10.6 0 0 0 4-.8"/></svg></button></div></div><button style="width:100%">Đăng nhập</button></form></p><p id="authMsg" class="muted"></p></section>
 <section id="app" class="hidden">
-<div id="appLoading" class="notice" role="status">Đang tải dữ liệu kho...</div>
+
 <div class="tabs"><button class="tab active" data-tab="inventory">Kho hàng</button><button class="tab" data-tab="history">Lịch sử lấy hàng<span id="pendingTabCount" class="tab-count hidden" aria-label="Số phiếu chờ xác nhận">0</span></button><button class="tab manager-only" data-tab="manage">Quản lý kho</button></div>
 <section id="inventory" class="panel"><div class="card"><div class="row"><div><h2 style="margin:0">Tra cứu kho</h2><span class="muted small">Tìm theo mã kho, tên hàng hoặc OEM.</span></div><input id="search" placeholder="Nhập mã kho / tên / OEM..."></div><div class="location-filter-toolbar"><button type="button" class="location-filter-open" id="openLocationFilter">⌖ Lọc hàng theo vị trí</button></div><div id="inventoryCategoryTabs" class="category-tabs"></div></div><div id="inventoryList"></div><p id="emptyInventory" class="muted hidden">Chưa có dữ liệu kho.</p></section>
 <div id="locationFilterModal" class="location-filter-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="locationFilterTitle"><div class="location-filter-dialog"><div class="location-filter-head"><h2 id="locationFilterTitle">Lọc hàng theo vị trí</h2><button type="button" class="location-filter-close" id="closeLocationFilter" aria-label="Đóng">×</button></div><div class="location-filter-layout"><aside class="location-filter-sidebar"><div class="location-filter-section-title"><b>Chọn vị trí</b><span class="small muted" id="locationFilterCount"></span></div><div id="locationFilterLocations"></div></aside><section class="location-filter-results"><div class="location-filter-results-head"><div><h3 id="locationFilterSelected">Chọn một vị trí</h3><div class="small muted" id="locationFilterBoxCount"></div></div></div><div class="location-filter-box-list" id="locationFilterBoxes"></div></section></div></div></div>
@@ -1563,7 +1563,6 @@ async function showApp(session){
  $('recoveryPasswordSection').classList.add('hidden');
  $('setup').classList.add('hidden');
  $('app').classList.remove('hidden');
- $('appLoading').classList.remove('hidden');
  $('userBar').classList.remove('hidden');
  $('userName').textContent=displayName();
  $('userEmail').textContent=currentUser.user_metadata?.employee_username?'Tài khoản nhân viên':(currentUser.email||'');
@@ -1573,7 +1572,6 @@ async function showApp(session){
  const {data:role,error}=await sb.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
  if(error){
   $('app').classList.add('hidden');
-  $('appLoading').classList.add('hidden');
   $('userBar').classList.add('hidden');
   $('logout').classList.add('hidden');
   $('auth').classList.remove('hidden');
@@ -1584,7 +1582,7 @@ async function showApp(session){
  document.querySelectorAll('.manager-only').forEach(x=>x.classList.toggle('hidden',!isManager));
  try{await loadAll();startEmployeeAccessMonitor();}
  catch(e){notify('Không tải được dữ liệu: '+(e?.message||e));}
- finally{$('appLoading').classList.add('hidden');}
+
 }
 
 async function start(){
