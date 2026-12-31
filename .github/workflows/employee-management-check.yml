@@ -1,0 +1,46 @@
+name: Employee management checks
+
+on:
+  push:
+    branches:
+      - feature/employee-management
+    paths:
+      - "index.html"
+      - "supabase/functions/employee-admin/**"
+      - "supabase_employee_management.sql"
+      - ".github/workflows/employee-management-check.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "supabase/functions/employee-admin/**"
+      - "supabase_employee_management.sql"
+      - ".github/workflows/employee-management-check.yml"
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check Supabase Edge Function
+        run: deno check supabase/functions/employee-admin/index.ts
+
+      - name: Check inline browser JavaScript syntax
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path("index.html").read_text(encoding="utf-8")
+          scripts = [s for s in re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", source, re.I) if s.strip()]
+          if not scripts:
+              raise SystemExit("No inline script found")
+          Path("/tmp/employee-management-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/employee-management-inline.js
