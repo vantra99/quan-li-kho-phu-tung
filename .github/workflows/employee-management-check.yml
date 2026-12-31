@@ -3,6 +3,7 @@ name: Employee management checks
 on:
   push:
     branches:
+      - main
       - feature/employee-management
     paths:
       - "index.html"
