@@ -1419,13 +1419,15 @@ function setEmployeeTab(tab){
  $('employeeListTab').setAttribute('aria-selected',String(listOn));
  $('employeeCreateTab').setAttribute('aria-selected',String(!listOn));
  $('employeeFormError').textContent='';
- if(!listOn)$('newEmployeeName').focus();
+ // Không tự focus ô nhập khi đổi tab để tránh bàn phím iOS che/chặn thao tác điều hướng.
 }
-$('employeeTabs').addEventListener('click',e=>{
- const tab=e.target.closest('[data-employee-tab]');
- if(!tab||!$('employeeTabs').contains(tab))return;
+$('employeeListTab').addEventListener('click',e=>{
  e.preventDefault();
- setEmployeeTab(tab.dataset.employeeTab);
+ setEmployeeTab('list');
+});
+$('employeeCreateTab').addEventListener('click',e=>{
+ e.preventDefault();
+ setEmployeeTab('create');
 });
 $('employeeShowPassword').addEventListener('change',e=>{$('newEmployeePassword').type=e.target.checked?'text':'password';});
 $('employeeSearch').addEventListener('input',renderEmployeeList);
