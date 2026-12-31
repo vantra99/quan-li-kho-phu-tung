@@ -1575,7 +1575,7 @@ async function showApp(session){
  }
  isManager=role?.role==='manager';
  document.querySelectorAll('.manager-only').forEach(x=>x.classList.toggle('hidden',!isManager));
- try{await loadAll();startEmployeeAccessMonitor();loadNotesData(false).catch(e=>console.warn('Tải ghi chú nền thất bại:',e));}
+ try{await loadAll();startEmployeeAccessMonitor();loadNotesData(true).catch(e=>console.warn('Tải ghi chú nền thất bại:',e));}
  catch(e){notify('Không tải được dữ liệu: '+(e?.message||e));}
  finally{$('appLoading').classList.add('hidden');}
 }
