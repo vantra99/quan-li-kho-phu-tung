@@ -43,9 +43,8 @@ grant select on public.employee_profiles to authenticated;
 grant all on public.employee_profiles to service_role;
 
 -- Helper để các policy của dữ liệu kho có thể kiểm tra tài khoản còn hoạt động.
--- Khi khóa tài khoản, Edge Function sẽ ban Auth và global sign-out; cần bổ sung
--- hàm này vào điều kiện USING/WITH CHECK của các policy dữ liệu kho nếu muốn
--- chặn ngay access token cũ trước khi JWT hết hạn.
+-- Khi khóa tài khoản, Edge Function sẽ ban Auth và chuyển hồ sơ sang locked.
+-- Restrictive RLS gate bên dưới chặn access token cũ trước khi JWT hết hạn.
 create or replace function public.current_user_is_active_employee()
 returns boolean
 language sql stable security definer set search_path=public
