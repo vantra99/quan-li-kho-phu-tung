@@ -903,17 +903,17 @@ button[aria-busy="true"]{filter:brightness(.88);cursor:progress}
    <h3 id="employeeFormTitle">Tạo tài khoản nhân viên</h3>
    <form id="employeeCreateForm"><div class="employee-form-grid">
     <div class="field"><label for="newEmployeeName">Tên nhân viên</label><input id="newEmployeeName" name="full_name" required minlength="2" maxlength="80" placeholder="Nhập họ tên"></div>
-    <div class="field"><label for="newEmployeeUsername">Tên đăng nhập</label><input id="newEmployeeUsername" name="username" required minlength="3" maxlength="40" autocomplete="off" placeholder="Ví dụ: nhanvien01"></div>
+    <div class="field"><label for="newEmployeeUsername">Email nhân viên</label><input id="newEmployeeUsername" name="email" type="email" required maxlength="254" autocomplete="email" autocapitalize="none" placeholder="nhanvien@example.com"></div>
     <div class="field"><label for="newEmployeePassword">Mật khẩu</label><input id="newEmployeePassword" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="Ít nhất 8 ký tự"></div>
    </div><div class="actions"><button type="submit" id="createEmployeeButton">Tạo tài khoản</button></div><p class="employee-error" id="employeeFormError" aria-live="polite"></p></form>
   </section>
   <section class="employee-panel"><h3>Danh sách nhân viên</h3>
-   <div class="employee-tools"><input id="employeeSearch" type="search" placeholder="Tìm theo tên hoặc tên đăng nhập..." aria-label="Tìm nhân viên"><div class="employee-filter" id="employeeFilters"><button type="button" class="active" data-employee-filter="all">Tất cả</button><button type="button" data-employee-filter="active">Đang hoạt động</button><button type="button" data-employee-filter="locked">Đã khóa</button></div></div>
+   <div class="employee-tools"><input id="employeeSearch" type="search" placeholder="Tìm theo tên hoặc email..." aria-label="Tìm nhân viên"><div class="employee-filter" id="employeeFilters"><button type="button" class="active" data-employee-filter="all">Tất cả</button><button type="button" data-employee-filter="active">Đang hoạt động</button><button type="button" data-employee-filter="locked">Đã khóa</button></div></div>
    <div id="employeeList"><div class="employee-empty">Đang tải danh sách...</div></div>
   </section>
-  <section class="employee-panel hidden" id="employeeReusePanel"><h3>Tái sử dụng tên đăng nhập</h3><p class="muted small">Tài khoản cũ được giữ nguyên ở trạng thái đã sử dụng lại. Nhân viên mới có user_id riêng và lịch sử hoàn toàn riêng.</p><form id="employeeReuseForm"><div class="employee-form-grid">
+  <section class="employee-panel hidden" id="employeeReusePanel"><h3>Tạo tài khoản mới với email đã chọn</h3><p class="muted small">Tài khoản cũ được giữ nguyên lịch sử. Nhập email mới chưa được dùng trong Supabase Auth để tạo danh tính riêng cho nhân viên mới.</p><form id="employeeReuseForm"><div class="employee-form-grid">
    <div class="field"><label for="reuseEmployeeName">Tên nhân viên mới</label><input id="reuseEmployeeName" name="full_name" required minlength="2" maxlength="80"></div>
-   <div class="field"><label for="reuseEmployeeUsername">Tên đăng nhập</label><input id="reuseEmployeeUsername" name="username" class="employee-readonly" readonly></div>
+   <div class="field"><label for="reuseEmployeeUsername">Email nhân viên mới</label><input id="reuseEmployeeUsername" name="email" type="email" required maxlength="254" autocomplete="email" autocapitalize="none" placeholder="nhanvien@example.com"></div>
    <div class="field"><label for="reuseEmployeePassword">Mật khẩu mới</label><input id="reuseEmployeePassword" name="password" type="password" required minlength="8" autocomplete="new-password"></div>
   </div><div class="actions"><button type="submit" class="good">Tạo tài khoản mới</button><button type="button" class="secondary" id="cancelEmployeeReuse">Hủy</button></div><p class="employee-error" id="employeeReuseError" aria-live="polite"></p></form></section>
  </div>
@@ -1335,7 +1335,7 @@ $('employeeFilters').addEventListener('click',e=>{const b=e.target.closest('[dat
 $('employeeList').addEventListener('click',async e=>{
  const lock=e.target.closest('[data-employee-lock]'),reuse=e.target.closest('[data-employee-reuse]');
  if(lock){if(!confirm('Khóa tài khoản này? Nhân viên sẽ không thể đăng nhập bằng tài khoản này nữa.'))return;try{await employeeAdminCall({action:'lock',user_id:lock.dataset.employeeLock});await loadEmployeeRows();}catch(err){notify('Không khóa được tài khoản: '+err.message);}return;}
- if(reuse){employeeReuseTarget=reuse.dataset.employeeReuse;$('reuseEmployeeUsername').value=reuse.dataset.username||'';$('reuseEmployeeName').value='';$('reuseEmployeePassword').value='';$('employeeReuseError').textContent='';$('employeeReusePanel').classList.remove('hidden');$('reuseEmployeeName').focus();}
+ if(reuse){employeeReuseTarget=reuse.dataset.employeeReuse;$('reuseEmployeeUsername').value='';$('reuseEmployeeName').value='';$('reuseEmployeePassword').value='';$('employeeReuseError').textContent='';$('employeeReusePanel').classList.remove('hidden');$('reuseEmployeeName').focus();}
 });
 $('employeeCreateForm').addEventListener('submit',async e=>{
  e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const btn=$('createEmployeeButton');btn.disabled=true;$('employeeFormError').textContent='Đang tạo tài khoản...';
