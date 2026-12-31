@@ -98,10 +98,12 @@ Deno.serve(async (req) => {
       if (profile.status !== "active") return reply({ error: "Tài khoản không ở trạng thái hoạt động." }, 409);
       const { data: targetRole } = await admin.from("user_roles").select("role").eq("user_id", userId).maybeSingle();
       if (targetRole?.role !== "employee") return reply({ error: "Chỉ có thể khóa tài khoản nhân viên." }, 403);
-      const { error: updateError } = await admin.from("employee_profiles").update({ status: "locked" }).eq("user_id", userId);
-      if (updateError) throw updateError;
+      // Ban Auth first. If the profile update then fails, retrying this action is safe:
+      // the account remains active in the profile but is already banned, and this branch can run again.
       const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
       if (banError) throw banError;
+      const { error: updateError } = await admin.from("employee_profiles").update({ status: "locked" }).eq("user_id", userId);
+      if (updateError) throw updateError;
       return reply({ success: true });
     }
     if (action === "reuse") {
