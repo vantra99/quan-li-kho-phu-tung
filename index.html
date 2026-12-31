@@ -1460,7 +1460,7 @@ function setEmployeeTab(tab){
 }
 $('employeeListTab').addEventListener('click',e=>{e.preventDefault();setEmployeeTab('list');});
 $('employeeCreateTab').addEventListener('click',e=>{e.preventDefault();setEmployeeTab('create');});
-document.addEventListener('click',e=>{const toggle=e.target.closest('[data-password-toggle]');if(!toggle)return;const input=$(toggle.dataset.passwordTarget);if(!input)return;const show=input.type==='password';input.type=show?'text':'password';toggle.classList.toggle('is-visible',show);toggle.setAttribute('aria-pressed',String(show));toggle.setAttribute('aria-label',show?'Ẩn mật khẩu':'Hiện mật khẩu');toggle.title=show?'Ẩn mật khẩu':'Hiện mật khẩu';});
+document.querySelectorAll('[data-password-toggle]').forEach(toggle=>{toggle.addEventListener('pointerdown',e=>e.preventDefault());toggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const input=$(toggle.dataset.passwordTarget);if(!input)return;const show=input.getAttribute('type')==='password';input.setAttribute('type',show?'text':'password');toggle.classList.toggle('is-visible',show);toggle.setAttribute('aria-pressed',String(show));toggle.setAttribute('aria-label',show?'Ẩn mật khẩu':'Hiện mật khẩu');toggle.title=show?'Ẩn mật khẩu':'Hiện mật khẩu';});});
 $('employeeSearch').addEventListener('input',renderEmployeeList);
 $('employeeFilters').addEventListener('click',e=>{const b=e.target.closest('[data-employee-filter]');if(!b||b.dataset.employeeFilter===employeeFilter)return;setEmployeeFilter(b.dataset.employeeFilter);});
 $('employeeList').addEventListener('click',async e=>{
