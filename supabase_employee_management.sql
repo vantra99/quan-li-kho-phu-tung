@@ -13,11 +13,12 @@ create unique index if not exists employee_profiles_username_current_uidx
 create index if not exists employee_profiles_status_idx on public.employee_profiles(status);
 
 -- Tạo hồ sơ cho tài khoản đang tồn tại; không sửa role hoặc lịch sử của họ.
+-- Giữ trạng thái khóa cho tài khoản Auth hiện đang bị ban, tránh mở lại access token cũ.
 do $$
 declare u record; v_base text; v_username text;
 begin
   for u in
-    select au.id, au.email, coalesce(au.raw_user_meta_data->>'full_name', au.raw_user_meta_data->>'name','') as full_name
+    select au.id, au.email, au.banned_until, coalesce(au.raw_user_meta_data->>'full_name', au.raw_user_meta_data->>'name','') as full_name
     from auth.users au
     left join public.employee_profiles ep on ep.user_id=au.id
     where ep.user_id is null
@@ -29,7 +30,7 @@ begin
       v_username := left(v_base, greatest(3, 40-length(left(replace(u.id::text,'-',''),6))-1)) || '_' || left(replace(u.id::text,'-',''),6);
     end if;
     insert into public.employee_profiles(user_id,username,full_name,status)
-    values(u.id,v_username,coalesce(nullif(trim(u.full_name),''),v_username),'active')
+    values(u.id,v_username,coalesce(nullif(trim(u.full_name),''),v_username),case when u.banned_until > now() then 'locked' else 'active' end)
     on conflict(user_id) do nothing;
   end loop;
 end $$;
