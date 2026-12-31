@@ -1087,20 +1087,25 @@ button[aria-busy="true"]{filter:brightness(.88);cursor:progress}
 @media (min-width:601px){
   /* Khung trang và các vùng điều hướng/nội dung chính */
   #appHeader,
-  main,
-  #app,
-  #app>.tabs,
-  #employees,
-  .employee-overlay-scroll{
+  main{
     width:min(calc(100% - 24px),580px)!important;
     max-width:580px!important;
     margin-left:auto!important;
     margin-right:auto!important;
     box-sizing:border-box;
   }
+  #app,
+  #app>.tabs,
+  #employees,
+  .employee-overlay-scroll{
+    width:100%!important;
+    max-width:580px!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+    box-sizing:border-box;
+    min-width:0;
+  }
   main{padding-left:0!important;padding-right:0!important}
-  #app>.tabs{min-width:0}
-  #employees{min-width:0}
 
   /* Các bảng nổi không được kéo giãn theo chiều ngang màn hình */
   #notificationPanel.notification-panel{
