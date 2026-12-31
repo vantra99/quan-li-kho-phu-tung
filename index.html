@@ -894,6 +894,12 @@ button[aria-busy="true"]{filter:brightness(.88);cursor:progress}
 @media(max-width:700px){.employee-overlay-scroll{width:calc(100% - 20px);padding-top:10px}.employee-form-grid{grid-template-columns:1fr}.employee-tools{grid-template-columns:1fr}.employee-row{align-items:flex-start;flex-direction:column}.employee-row-actions{width:100%;justify-content:flex-start}.employee-row-actions button{flex:1}.employee-overlay-head{padding-left:12px;padding-right:12px}}
 
 
+
+/* Icon và vùng bấm tab quản lý nhân viên */
+.employee-tabs{position:relative;z-index:2;pointer-events:auto}
+.employee-tab{position:relative;z-index:1;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.employee-tab-icon{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.employee-tab span{pointer-events:none}
 /* Giao diện quản lý nhân viên: hai tab ngang, nội dung tách riêng */
 .employee-tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 14px}
 .employee-tab{min-width:0;min-height:48px;background:#eef2f7;color:#344054;border:1px solid #d0d5dd;border-radius:10px;font-size:15px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -963,9 +969,9 @@ button[aria-busy="true"]{filter:brightness(.88);cursor:progress}
 <div id="employeeManagerOverlay" class="employee-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="employeeManagerTitle">
  <div class="employee-overlay-head"><div><h2 id="employeeManagerTitle">Quản lý nhân viên</h2><p>Quản lý tài khoản và quyền truy cập</p></div><button type="button" class="employee-overlay-close" id="closeEmployeeManager">Đóng</button></div>
  <div class="employee-overlay-scroll" id="employeeManagerScroll">
-  <nav class="employee-tabs" aria-label="Chức năng quản lý nhân viên">
-   <button type="button" class="employee-tab active" id="employeeListTab" data-employee-tab="list" aria-selected="true"><span aria-hidden="true">♧</span> Danh sách</button>
-   <button type="button" class="employee-tab" id="employeeCreateTab" data-employee-tab="create" aria-selected="false"><span aria-hidden="true">＋</span> Thêm nhân viên</button>
+  <nav class="employee-tabs" id="employeeTabs" aria-label="Chức năng quản lý nhân viên">
+   <button type="button" class="employee-tab active" id="employeeListTab" data-employee-tab="list" aria-selected="true"><svg class="employee-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Danh sách</span></button>
+   <button type="button" class="employee-tab" id="employeeCreateTab" data-employee-tab="create" aria-selected="false"><svg class="employee-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg><span>Thêm nhân viên</span></button>
   </nav>
   <section class="employee-panel" id="employeeListPanel">
    <div class="employee-section-head"><h3>Danh sách tài khoản</h3><span class="employee-active-count" id="employeeActiveCount">Đang tải...</span></div>
@@ -1415,8 +1421,12 @@ function setEmployeeTab(tab){
  $('employeeFormError').textContent='';
  if(!listOn)$('newEmployeeName').focus();
 }
-$('employeeListTab').addEventListener('click',()=>setEmployeeTab('list'));
-$('employeeCreateTab').addEventListener('click',()=>setEmployeeTab('create'));
+$('employeeTabs').addEventListener('click',e=>{
+ const tab=e.target.closest('[data-employee-tab]');
+ if(!tab||!$('employeeTabs').contains(tab))return;
+ e.preventDefault();
+ setEmployeeTab(tab.dataset.employeeTab);
+});
 $('employeeShowPassword').addEventListener('change',e=>{$('newEmployeePassword').type=e.target.checked?'text':'password';});
 $('employeeSearch').addEventListener('input',renderEmployeeList);
 $('employeeFilters').addEventListener('click',e=>{const b=e.target.closest('[data-employee-filter]');if(!b)return;employeeFilter=b.dataset.employeeFilter;$('employeeFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderEmployeeList();});
