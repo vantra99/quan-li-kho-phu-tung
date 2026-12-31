@@ -83,28 +83,21 @@ Deno.serve(async (req) => {
     if (action === "list") {
       const requestedStatus = String(body.status || "active");
       if (!["active", "locked", "all"].includes(requestedStatus)) return reply({ error: "Bộ lọc không hợp lệ." }, 400);
-      const [activeCountResult, lockedCountResult] = await Promise.all([
-        admin.from("employee_profiles").select("user_id", { count: "exact", head: true }).eq("status", "active"),
-        admin.from("employee_profiles").select("user_id", { count: "exact", head: true }).in("status", ["locked", "reused"]),
-      ]);
-      if (activeCountResult.error) throw activeCountResult.error;
-      if (lockedCountResult.error) throw lockedCountResult.error;
-      let query = admin.from("employee_profiles").select("user_id,username,full_name,status,created_at").order("created_at", { ascending: false });
+      const { data: employeeRoles, error: roleError } = await admin.from("user_roles").select("user_id").eq("role", "employee");
+      if (roleError) throw roleError;
+      const employeeIds = (employeeRoles || []).map((x: { user_id: string }) => x.user_id);
+      if (!employeeIds.length) return reply({ employees: [], active_count: 0, locked_count: 0 });
+      const { data: statuses, error: statusError } = await admin.from("employee_profiles").select("user_id,status").in("user_id", employeeIds);
+      if (statusError) throw statusError;
+      const activeCount = (statuses || []).filter((x: { status: string }) => x.status === "active").length;
+      const lockedCount = (statuses || []).filter((x: { status: string }) => x.status === "locked" || x.status === "reused").length;
+      let query = admin.from("employee_profiles").select("user_id,username,full_name,status,created_at").in("user_id", employeeIds).order("created_at", { ascending: false });
       if (requestedStatus === "active") query = query.eq("status", "active");
       else if (requestedStatus === "locked") query = query.in("status", ["locked", "reused"]);
       else query = query.in("status", ["active", "locked", "reused"]);
       const { data, error } = await query;
       if (error) throw error;
-      const ids = (data || []).map((x: { user_id: string }) => x.user_id);
-      if (!ids.length) return reply({ employees: [], active_count: activeCountResult.count || 0, locked_count: lockedCountResult.count || 0 });
-      const { data: roles, error: roleError } = await admin.from("user_roles").select("user_id,role").in("user_id", ids);
-      if (roleError) throw roleError;
-      const employeeIds = new Set((roles || []).filter((x: { role: string }) => x.role === "employee").map((x: { user_id: string }) => x.user_id));
-      return reply({
-        employees: (data || []).filter((x: { user_id: string }) => employeeIds.has(x.user_id)),
-        active_count: activeCountResult.count || 0,
-        locked_count: lockedCountResult.count || 0,
-      });
+      return reply({ employees: data || [], active_count: activeCount, locked_count: lockedCount });
     }
     if (action === "create") {
       const email = normalize(body.email), fullName = cleanName(body.full_name), password = String(body.password || "");
