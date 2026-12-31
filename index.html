@@ -1001,6 +1001,55 @@ button[aria-busy="true"]{filter:brightness(.88);cursor:progress}
 .account-dialog .password-field{position:relative;display:block;width:100%}.account-dialog .password-field>input{width:100%;padding-right:48px}.account-dialog .password-field>.password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:36px;min-height:36px;flex:none;padding:7px}.account-dialog h3{margin:12px 0 4px}.account-back-link{margin:0 0 8px}.account-form-actions{display:flex;gap:9px;margin-top:12px}.account-form-actions button{flex:1}
 .account-auth-card{max-width:440px;margin:45px auto}.account-auth-card .password-field{display:flex;align-items:stretch;gap:6px}.account-auth-card .password-field input{min-width:0;flex:1}.account-auth-card .password-toggle{flex:0 0 44px}
 @media(max-width:600px){.account-dialog{width:min(360px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:16px 14px calc(16px + env(safe-area-inset-bottom));border-radius:14px}.account-dialog-head{position:sticky;top:-16px;background:#fff;padding:4px 0 10px;z-index:1}.account-auth-card{margin:18px auto}.account-form-actions{flex-direction:column-reverse}.account-form-actions button{min-height:44px}}
+
+/* Laptop-only popup sizing and centering */
+@media (min-width:901px){
+  .pick-modal-backdrop{
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .pick-modal{
+    width:min(100%,460px);
+    max-height:min(78vh,720px);
+    padding:18px 20px;
+    overflow-y:auto;
+  }
+  #rejectPickModal .pick-modal{
+    width:min(100%,440px);
+    max-height:min(76vh,640px);
+  }
+  .pick-modal-head{margin-bottom:10px}
+  .pick-modal .field{margin-top:10px}
+  .pick-modal .pick-actions{margin-top:12px}
+  .location-filter-backdrop{
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .location-filter-dialog{
+    width:min(100%,860px);
+    max-height:76vh;
+  }
+  .location-filter-box-list{max-height:calc(76vh - 150px)}
+  .excel-modal{align-items:center;justify-content:center;padding:24px}
+  .excel-modal-card{
+    width:min(100%,820px);
+    max-height:78vh;
+    padding:18px 20px;
+  }
+  .excel-preview{max-height:42vh}
+  .account-backdrop{align-items:center;justify-content:center}
+  .account-dialog{
+    position:fixed!important;
+    left:50%!important;
+    top:50%!important;
+    transform:translate(-50%,-50%);
+    width:min(440px,calc(100vw - 48px));
+    max-height:78vh!important;
+  }
+}
+
 </style></head><body>
 <header id="appHeader"><div class="header-top"><div class="header-left"><div><h1>Quản lý kho phụ tùng</h1><p>Tìm mã kho · Vị trí · Thùng hàng · Ghi nhận lấy hàng</p></div></div><div class="header-actions"><div class="bell-wrap hidden" id="notificationBellWrap"><button type="button" class="bell-btn" id="notificationBell" aria-label="Thông báo" title="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="notificationCount" class="bell-count hidden">0</span></div><button type="button" class="employee-manage-trigger manager-only hidden" id="openEmployeeManager" aria-label="Quản lý nhân viên" title="Quản lý nhân viên"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="header-icon-btn hidden" id="logout" aria-label="Đăng xuất" title="Đăng xuất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="userBar" class="header-userbar hidden"><div class="user-info"><button type="button" id="profileAvatarTrigger" class="profile-avatar-trigger" aria-label="Thông tin tài khoản" title="Thông tin tài khoản"><span class="avatar-wrap"><span id="userAvatar" class="avatar" aria-label="Ảnh đại diện"></span><span class="avatar-online" aria-label="Đang hoạt động" title="Đang hoạt động"></span></span></button><span class="user-identity"><strong id="userName"></strong><span id="userEmail" class="small"></span></span></div><div class="header-warehouse-search" id="headerWarehouseSearchWrap" role="search" aria-label="Tìm mã kho hoặc mã OEM"><div class="header-search-field"><input id="headerWarehouseSearch" type="text" inputmode="search" autocomplete="off" aria-label="Tìm mã kho hoặc mã OEM" placeholder="Tìm mã kho hoặc OEM..." aria-controls="headerWarehouseSearchResults" aria-expanded="false"><button type="button" id="headerWarehouseSearchButton" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></div><div id="headerWarehouseSearchResults" class="header-search-results hidden" role="region" aria-label="Kết quả tìm kiếm" aria-live="polite"></div></div></div></header>
 <div id="notificationPanel" class="notification-panel hidden"><div class="notification-head"><b>Ghi chú chung</b><button type="button" class="secondary" id="closeNotifications" style="padding:5px 9px">Đóng</button></div><div id="notificationList"></div></div>
