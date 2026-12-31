@@ -1341,7 +1341,17 @@ $('headerWarehouseSearchButton').onclick=()=>{$('headerWarehouseSearch').focus()
 $('headerWarehouseSearchResults').onclick=e=>{const result=e.target.closest('[data-search-part-id]');if(!result)return;const id=result.dataset.searchPartId;if(!items.some(x=>String(x.id)===String(id)))return;inventoryCategory='all';$('search').value='';renderInventory();tab('inventory');$('headerWarehouseSearch').value='';$('headerWarehouseSearchResults').classList.add('hidden');$('headerWarehouseSearch').setAttribute('aria-expanded','false');requestAnimationFrame(()=>{const card=Array.from(document.querySelectorAll('#inventoryList [data-part-id]')).find(el=>el.dataset.partId===String(id));if(card){const tabs=document.querySelector('#app .tabs');const tabsBottom=tabs?tabs.getBoundingClientRect().bottom:0;const targetTop=window.scrollY+card.getBoundingClientRect().top-tabsBottom-12;window.scrollTo({top:Math.max(0,targetTop),behavior:'smooth'});card.classList.add('search-result-highlight');setTimeout(()=>card.classList.remove('search-result-highlight'),2400)}})};
 document.addEventListener('click',e=>{if(!$('headerWarehouseSearchWrap').contains(e.target)){$('headerWarehouseSearchResults').classList.add('hidden');$('headerWarehouseSearch').setAttribute('aria-expanded','false')}});
 $('headerWarehouseSearch').onkeydown=e=>{if(e.key==='Escape'){$('headerWarehouseSearchResults').classList.add('hidden');$('headerWarehouseSearch').setAttribute('aria-expanded','false')}};
-$('manageStockSearch').oninput=renderManage;$('historyFilter').onchange=renderHistory;$('historyBoxSearch').oninput=renderHistory;$('logout').onclick=()=>sb.auth.signOut();
+$('manageStockSearch').oninput=renderManage;$('historyFilter').onchange=renderHistory;$('historyBoxSearch').oninput=renderHistory;
+function clearLoginCredentials(){
+ const form=$('loginForm');
+ if(form)form.reset();
+ $('loginEmail').value='';
+ $('loginPassword').value='';
+ $('loginPassword').type='password';
+ const toggle=$('loginPassword').closest('.password-field')?.querySelector('[data-password-toggle]');
+ if(toggle){toggle.classList.remove('is-visible');toggle.setAttribute('aria-pressed','false');toggle.setAttribute('aria-label','Hiện mật khẩu');toggle.title='Hiện mật khẩu';}
+}
+$('logout').onclick=async()=>{clearLoginCredentials();try{const {error}=await sb.auth.signOut();if(error)throw error;}catch(err){$('authMsg').textContent='Không thể đăng xuất: '+(err?.message||err);}};
 
 let excelImportRows=[];
 function excelCell(row,keys){for(const k of keys){const v=row[k];if(v!==undefined&&v!==null&&String(v).trim()!=='')return String(v).trim()}return ''}
@@ -1619,6 +1629,7 @@ async function start(){
    $('logout').classList.add('hidden');$('notificationBellWrap').classList.add('hidden');
    $('accountModal').classList.add('hidden');
    $('recoveryPasswordSection').classList.add('hidden');
+   clearLoginCredentials();
    $('auth').classList.remove('hidden');
   }
  });
