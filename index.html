@@ -887,7 +887,6 @@ button[aria-busy="true"]{filter:brightness(.88);cursor:progress}
 .employee-status{display:inline-flex;margin-top:5px;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:750}
 .employee-status.active{background:#ecfdf3;color:#067647}
 .employee-status.locked{background:#fef3f2;color:#b42318}
-.employee-status.reused{background:#f2f4f7;color:#475467}
 .employee-error{color:#b42318;font-size:13px;font-weight:650;min-height:18px;margin:8px 0 0}
 .employee-empty{padding:18px 4px;color:#667085;text-align:center}
 .employee-overlay input{min-height:42px}
@@ -911,11 +910,6 @@ button[aria-busy="true"]{filter:brightness(.88);cursor:progress}
    <div class="employee-tools"><input id="employeeSearch" type="search" placeholder="Tìm theo tên hoặc email..." aria-label="Tìm nhân viên"><div class="employee-filter" id="employeeFilters"><button type="button" class="active" data-employee-filter="all">Tất cả</button><button type="button" data-employee-filter="active">Đang hoạt động</button><button type="button" data-employee-filter="locked">Đã khóa</button></div></div>
    <div id="employeeList"><div class="employee-empty">Đang tải danh sách...</div></div>
   </section>
-  <section class="employee-panel hidden" id="employeeReusePanel"><h3>Tạo tài khoản mới với email đã chọn</h3><p class="muted small">Lịch sử và hồ sơ cũ được giữ nguyên. Có thể dùng lại email của nhân viên đã khóa hoặc đã nghỉ; email thuộc tài khoản đang hoạt động không thể dùng lại.</p><form id="employeeReuseForm"><div class="employee-form-grid">
-   <div class="field"><label for="reuseEmployeeName">Tên nhân viên mới</label><input id="reuseEmployeeName" name="full_name" required minlength="2" maxlength="80"></div>
-   <div class="field"><label for="reuseEmployeeUsername">Email nhân viên mới</label><input id="reuseEmployeeUsername" name="email" type="email" required maxlength="254" autocomplete="email" autocapitalize="none" placeholder="nhanvien@example.com"></div>
-   <div class="field"><label for="reuseEmployeePassword">Mật khẩu mới</label><input id="reuseEmployeePassword" name="password" type="password" required minlength="8" autocomplete="new-password"></div>
-  </div><div class="actions"><button type="submit" class="good">Tạo tài khoản mới</button><button type="button" class="secondary" id="cancelEmployeeReuse">Hủy</button></div><p class="employee-error" id="employeeReuseError" aria-live="polite"></p></form></section>
  </div>
 </div>
 <main>
@@ -1299,7 +1293,7 @@ function exportStocktake(){
  document.addEventListener('touchcancel',reset,{passive:true});
 })();
 
-let employeeRows=[],employeeFilter='all',employeeReuseTarget=null,employeeScrollTop=0;
+let employeeRows=[],employeeFilter='all',employeeScrollTop=0;
 async function employeeAdminCall(payload){
  const {data,error}=await sb.functions.invoke('employee-admin',{body:payload});
  if(error){
@@ -1312,8 +1306,8 @@ async function employeeAdminCall(payload){
 }
 function renderEmployeeList(){
  const q=String($('employeeSearch')?.value||'').trim().toLocaleLowerCase('vi-VN');
- const rows=employeeRows.filter(x=>(employeeFilter==='all'||x.status===employeeFilter)&&(!q||String(x.full_name||'').toLocaleLowerCase('vi-VN').includes(q)||String(x.username||'').toLocaleLowerCase('vi-VN').includes(q)));
- $('employeeList').innerHTML=rows.length?rows.map(x=>`<div class="employee-row"><div class="employee-row-main"><strong>${esc(x.full_name||'Chưa có tên')}</strong><small>Email: <b>${esc(x.username)}</b></small><span class="employee-status ${esc(x.status)}">${x.status==='active'?'Đang hoạt động':x.status==='locked'?'Đã khóa':'Đã tái sử dụng'}</span></div><div class="employee-row-actions">${x.status==='active'?'<button type="button" class="danger" data-employee-lock="'+esc(x.user_id)+'">Khóa tài khoản</button>':''}${x.status==='locked'?'<button type="button" class="secondary" data-employee-lock="'+esc(x.user_id)+'">Đảm bảo khóa</button><button type="button" class="good" data-employee-reuse="'+esc(x.user_id)+'" data-username="'+esc(x.username)+'">Dùng lại email</button>':''}</div></div>`).join(''):'<div class="employee-empty">Không tìm thấy nhân viên phù hợp.</div>';
+ const rows=employeeRows.filter(x=>(employeeFilter==='all'||(employeeFilter==='active'?x.status==='active':x.status!=='active'))&&(!q||String(x.full_name||'').toLocaleLowerCase('vi-VN').includes(q)||String(x.username||'').toLocaleLowerCase('vi-VN').includes(q)));
+ $('employeeList').innerHTML=rows.length?rows.map(x=>`<div class="employee-row"><div class="employee-row-main"><strong>${esc(x.full_name||'Chưa có tên')}</strong><small>Email: <b>${esc(x.username)}</b></small><span class="employee-status ${x.status==='active'?'active':'locked'}">${x.status==='active'?'Đang hoạt động':'Đã khóa'}</span></div><div class="employee-row-actions">${x.status==='active'?'<button type="button" class="danger" data-employee-lock="'+esc(x.user_id)+'">Khóa tài khoản</button>':''}${x.status==='locked'?'<button type="button" class="secondary" data-employee-lock="'+esc(x.user_id)+'">Đảm bảo khóa</button>':''}</div></div>`).join(''):'<div class="employee-empty">Không tìm thấy nhân viên phù hợp.</div>';
 }
 async function loadEmployeeRows(){
  $('employeeList').innerHTML='<div class="employee-empty">Đang tải danh sách...</div>';
@@ -1324,7 +1318,7 @@ function openEmployeeManager(){
  if(!isManager)return;
  employeeScrollTop=window.scrollY;
  document.body.dataset.employeeScrollLock='1';document.body.style.position='fixed';document.body.style.top=(-employeeScrollTop)+'px';document.body.style.left='0';document.body.style.right='0';document.body.style.width='100%';document.body.style.overflow='hidden';
- $('employeeManagerOverlay').classList.remove('hidden');$('employeeReusePanel').classList.add('hidden');$('employeeFormError').textContent='';$('employeeReuseError').textContent='';
+ $('employeeManagerOverlay').classList.remove('hidden');$('employeeFormError').textContent='';
  loadEmployeeRows().catch(e=>$('employeeList').innerHTML='<div class="employee-empty">'+esc(e.message)+'</div>');
  $('closeEmployeeManager').focus();
 }
@@ -1337,9 +1331,8 @@ $('closeEmployeeManager').addEventListener('click',closeEmployeeManager);
 $('employeeSearch').addEventListener('input',renderEmployeeList);
 $('employeeFilters').addEventListener('click',e=>{const b=e.target.closest('[data-employee-filter]');if(!b)return;employeeFilter=b.dataset.employeeFilter;$('employeeFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderEmployeeList();});
 $('employeeList').addEventListener('click',async e=>{
- const lock=e.target.closest('[data-employee-lock]'),reuse=e.target.closest('[data-employee-reuse]');
+  const lock=e.target.closest('[data-employee-lock]');
  if(lock){if(!confirm('Khóa tài khoản này? Nhân viên sẽ không thể đăng nhập bằng tài khoản này nữa.'))return;try{await employeeAdminCall({action:'lock',user_id:lock.dataset.employeeLock});await loadEmployeeRows();}catch(err){notify('Không khóa được tài khoản: '+err.message);}return;}
- if(reuse){employeeReuseTarget=reuse.dataset.employeeReuse;$('reuseEmployeeUsername').value='';$('reuseEmployeeName').value='';$('reuseEmployeePassword').value='';$('employeeReuseError').textContent='';$('employeeReusePanel').classList.remove('hidden');$('reuseEmployeeName').focus();}
 });
 $('employeeCreateForm').addEventListener('submit',async e=>{
  e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const btn=$('createEmployeeButton');btn.disabled=true;$('employeeFormError').textContent='Đang tạo tài khoản...';
@@ -1347,13 +1340,6 @@ $('employeeCreateForm').addEventListener('submit',async e=>{
  catch(err){$('employeeFormError').textContent=err.message;}
  finally{btn.disabled=false;}
 });
-$('employeeReuseForm').addEventListener('submit',async e=>{
- e.preventDefault();if(!employeeReuseTarget)return;const d=Object.fromEntries(new FormData(e.target));const btn=e.submitter;btn.disabled=true;$('employeeReuseError').textContent='Đang tạo tài khoản mới...';
- try{await employeeAdminCall({action:'reuse',user_id:employeeReuseTarget,...d});e.target.reset();employeeReuseTarget=null;$('employeeReusePanel').classList.add('hidden');await loadEmployeeRows();}
- catch(err){$('employeeReuseError').textContent=err.message;}
- finally{btn.disabled=false;}
-});
-$('cancelEmployeeReuse').addEventListener('click',()=>{$('employeeReusePanel').classList.add('hidden');employeeReuseTarget=null;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('employeeManagerOverlay').classList.contains('hidden'))closeEmployeeManager();});
 async function start(){if(!window.APP_CONFIG||!APP_CONFIG.url||!APP_CONFIG.anonKey||APP_CONFIG.url.includes('YOUR_')){$('setup').classList.remove('hidden');return}sb=window.supabase.createClient(APP_CONFIG.url,APP_CONFIG.anonKey);let {data:{session}}=await sb.auth.getSession();if(session)await showApp(session);sb.auth.onAuthStateChange(async(_e,s)=>{if(s)await showApp(s);else{$('app').classList.add('hidden');$('userBar').classList.add('hidden');$('logout').classList.add('hidden');$('notificationBellWrap').classList.add('hidden');$('auth').classList.remove('hidden')}});$('loginForm').onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));$('authMsg').textContent='Đang đăng nhập...';let {data,error}=await sb.functions.invoke('employee-admin',{body:{action:'login',email:d.email,password:d.password}});if(error||data?.error||!data?.session){$('authMsg').textContent=data?.error||error?.message||'Không đăng nhập được.';return;}const {error:setError}=await sb.auth.setSession(data.session);$('authMsg').textContent=setError?setError.message:''}}
 async function showApp(session){currentUser=session.user;$('notificationBellWrap').classList.remove('hidden');if(!String(currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||'').trim()){let entered=prompt('Lần đầu đăng nhập: vui lòng nhập tên hiển thị của bạn. Tên này sẽ xuất hiện trong ghi chú và lịch sử lấy hàng:');if(entered===null||!entered.trim()){await sb.auth.signOut();notify('Bạn cần nhập tên để sử dụng hệ thống.');return}let {data,error:updateError}=await sb.auth.updateUser({data:{full_name:entered.trim()}});if(updateError){notify('Không lưu được tên: '+updateError.message);return}currentUser=data.user||currentUser;}let {data:role,error}=await sb.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();if(error)return notify('Không đọc được quyền tài khoản: '+error.message);isManager=role?.role==='manager';$('auth').classList.add('hidden');$('setup').classList.add('hidden');$('app').classList.remove('hidden');$('userBar').classList.remove('hidden');$('userName').textContent=displayName();$('userEmail').textContent=currentUser.user_metadata?.employee_username?'Tài khoản nhân viên':(currentUser.email||'');$('logout').classList.remove('hidden');renderUserAvatar();document.querySelectorAll('.manager-only').forEach(x=>x.classList.toggle('hidden',!isManager));try{await loadAll()}catch(e){notify('Không tải được dữ liệu: '+e.message)}}start();
