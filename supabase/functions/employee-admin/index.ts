@@ -59,9 +59,11 @@ Deno.serve(async (req) => {
       const username = normalize(body.username);
       const password = String(body.password || "");
       if (!username || !password) return reply({ error: "Vui lòng nhập tên đăng nhập và mật khẩu." }, 400);
-      const { data: profile } = await admin.from("employee_profiles")
-        .select("user_id,status").eq("username", username).maybeSingle();
-      if (!profile || profile.status !== "active") return reply({ error: "Tên đăng nhập hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa." }, 401);
+      // A username may have historical profiles with status "reused".
+      // Only the current active identity is eligible to sign in.
+      const { data: profile, error: profileError } = await admin.from("employee_profiles")
+        .select("user_id,status").eq("username", username).eq("status", "active").maybeSingle();
+      if (profileError || !profile) return reply({ error: "Tên đăng nhập hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa." }, 401);
       const { data: authUser, error: getError } = await admin.auth.admin.getUserById(profile.user_id);
       if (getError || !authUser.user?.email) return reply({ error: "Tài khoản không thể đăng nhập." }, 401);
       const client = createClient(url, anonKey, { auth: { persistSession: false } });
