@@ -1544,7 +1544,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('employeeManager
 
 function openAccountProfile(){if(!isManager)return;$('accountProfileView').classList.remove('hidden');$('changePasswordForm').classList.add('hidden');$('accountProfileName').textContent=displayName()||'Tài khoản quản lý';$('accountProfileEmail').textContent=currentUser?.email||'';$('accountProfileInitial').textContent=((displayName()||'Q').trim().split(/\\s+/).slice(-1)[0]||'Q').charAt(0).toUpperCase();$('accountModal').classList.remove('hidden');}
 function closeAccountProfile(){$('accountModal').classList.add('hidden');$('changePasswordForm').reset();$('changePasswordMsg').textContent='';}
-function showRecoveryPasswordScreen(){$('app').classList.add('hidden');$('userBar').classList.add('hidden');$('logout').classList.add('hidden');$('notificationBellWrap').classList.add('hidden');$('auth').classList.add('hidden');$('forgotPasswordSection').classList.add('hidden');$('recoveryPasswordSection').classList.remove('hidden');$('accountModal').classList.add('hidden');}
+function isPasswordRecoveryUrl(){const queryType=new URLSearchParams(window.location.search).get('type');const hash=window.location.hash.replace(/^#/,'').replace(/^\?/,'');const hashType=new URLSearchParams(hash).get('type');return queryType==='recovery'||hashType==='recovery';}
+function showRecoveryPasswordScreen(){$('app').classList.add('hidden');$('userBar').classList.add('hidden');$('logout').classList.add('hidden');$('notificationBellWrap').classList.add('hidden');$('auth').classList.add('hidden');$('authMsg').textContent='';$('forgotPasswordSection').classList.add('hidden');$('recoveryPasswordSection').classList.remove('hidden');$('recoveryPasswordMsg').textContent='';$('accountModal').classList.add('hidden');}
 $('profileAvatarTrigger').addEventListener('click',openAccountProfile);
 $('closeAccountModal').addEventListener('click',closeAccountProfile);
 $('accountModal').addEventListener('click',e=>{if(e.target===$('accountModal'))closeAccountProfile();});
@@ -1561,7 +1562,7 @@ async function start(){
  if(!window.APP_CONFIG||!APP_CONFIG.url||!APP_CONFIG.anonKey||APP_CONFIG.url.includes('YOUR_')){$('setup').classList.remove('hidden');return;}
  sb=window.supabase.createClient(APP_CONFIG.url,APP_CONFIG.anonKey);
  sb.auth.onAuthStateChange((event,session)=>{
-  if(event==='PASSWORD_RECOVERY'||(event==='INITIAL_SESSION'&&session&&window.location.hash.includes('type=recovery'))){showRecoveryPasswordScreen();return;}
+  if(event==='PASSWORD_RECOVERY'||(event==='INITIAL_SESSION'&&session&&isPasswordRecoveryUrl())){showRecoveryPasswordScreen();return;}
   if(session){$('forgotPasswordSection').classList.add('hidden');$('recoveryPasswordSection').classList.add('hidden');showApp(session);}
   else{if(employeeAccessMonitor){clearInterval(employeeAccessMonitor);employeeAccessMonitor=null;}currentUser=null;isManager=false;$('app').classList.add('hidden');$('userBar').classList.add('hidden');$('logout').classList.add('hidden');$('notificationBellWrap').classList.add('hidden');$('accountModal').classList.add('hidden');$('forgotPasswordSection').classList.add('hidden');$('recoveryPasswordSection').classList.add('hidden');$('auth').classList.remove('hidden');}
  });
