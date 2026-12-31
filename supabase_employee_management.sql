@@ -26,7 +26,7 @@ begin
     if length(v_base)<3 then v_base := 'nv' || left(replace(u.id::text,'-',''),8); end if;
     v_username := v_base;
     if exists(select 1 from public.employee_profiles where lower(username)=lower(v_username) and status in ('active','locked')) then
-      v_username := left(v_base, max(3, 40-length(left(replace(u.id::text,'-',''),6))-1)) || '_' || left(replace(u.id::text,'-',''),6);
+      v_username := left(v_base, greatest(3, 40-length(left(replace(u.id::text,'-',''),6))-1)) || '_' || left(replace(u.id::text,'-',''),6);
     end if;
     insert into public.employee_profiles(user_id,username,full_name,status)
     values(u.id,v_username,coalesce(nullif(trim(u.full_name),''),v_username),'active')
