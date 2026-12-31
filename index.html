@@ -861,12 +861,66 @@ button[aria-busy="true"]{filter:brightness(.88);cursor:progress}
 }
 @media(min-width:601px){.location-filter-box-list{max-height:calc(88vh - 150px)}}
 
+
+/* Quản lý nhân viên: cửa sổ toàn màn hình, cuộn độc lập */
+.employee-manage-trigger{width:42px;height:42px;padding:0;border-radius:12px;background:#fff;color:#101828;border:1px solid #d0d5dd;display:flex;align-items:center;justify-content:center;font-size:19px}
+.employee-overlay{position:fixed;inset:0;z-index:6000;background:#f3f5f9;color:#172033;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.employee-overlay.hidden{display:none!important}
+.employee-overlay-head{flex:0 0 auto;background:#101828;color:#fff;padding:13px max(14px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.employee-overlay-head h2{font-size:19px;margin:0}
+.employee-overlay-head p{margin:2px 0 0;color:#d0d5dd;font-size:12px}
+.employee-overlay-close{background:#fff;color:#101828;padding:8px 13px}
+.employee-overlay-scroll{width:min(100% - 24px,1120px);margin:0 auto;padding:16px 0 28px;overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+.employee-panel{background:#fff;border:1px solid #e4e7ec;border-radius:13px;padding:16px;margin-bottom:13px}
+.employee-panel h3{margin:0 0 12px;font-size:17px}
+.employee-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.employee-tools{display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:10px;align-items:center;margin-bottom:12px}
+.employee-filter{display:flex;gap:6px;flex-wrap:wrap}
+.employee-filter button{background:#eef2f7;color:#344054;border:1px solid #d0d5dd;padding:8px 11px}
+.employee-filter button.active{background:#175cd3;color:#fff;border-color:#175cd3}
+.employee-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-top:1px solid #e4e7ec}
+.employee-row-main{min-width:0;flex:1}
+.employee-row-main strong{display:block;overflow-wrap:anywhere}
+.employee-row-main small{display:block;color:#667085;margin-top:2px;overflow-wrap:anywhere}
+.employee-row-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.employee-row-actions button{padding:8px 10px;font-size:13px}
+.employee-status{display:inline-flex;margin-top:5px;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:750}
+.employee-status.active{background:#ecfdf3;color:#067647}
+.employee-status.locked{background:#fef3f2;color:#b42318}
+.employee-status.reused{background:#f2f4f7;color:#475467}
+.employee-error{color:#b42318;font-size:13px;font-weight:650;min-height:18px;margin:8px 0 0}
+.employee-empty{padding:18px 4px;color:#667085;text-align:center}
+.employee-overlay input{min-height:42px}
+.employee-readonly{background:#f2f4f7!important;color:#667085}
+@media(max-width:700px){.employee-overlay-scroll{width:calc(100% - 20px);padding-top:10px}.employee-form-grid{grid-template-columns:1fr}.employee-tools{grid-template-columns:1fr}.employee-row{align-items:flex-start;flex-direction:column}.employee-row-actions{width:100%;justify-content:flex-start}.employee-row-actions button{flex:1}.employee-overlay-head{padding-left:12px;padding-right:12px}}
 </style></head><body>
-<header id="appHeader"><div class="header-top"><div class="header-left"><div><h1>Quản lý kho phụ tùng</h1><p>Tìm mã kho · Vị trí · Thùng hàng · Ghi nhận lấy hàng</p></div></div><div class="header-actions"><div class="bell-wrap"><button type="button" class="bell-btn" id="notificationBell" aria-label="Thông báo" title="Thông báo">🔔</button><span id="notificationCount" class="bell-count hidden">0</span></div><button type="button" class="header-icon-btn hidden" id="logout" aria-label="Đăng xuất" title="Đăng xuất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="userBar" class="header-userbar hidden"><div class="user-info"><span class="avatar-wrap"><span id="userAvatar" class="avatar" aria-label="Ảnh đại diện"></span><span class="avatar-online" aria-label="Đang hoạt động" title="Đang hoạt động"></span></span><span class="user-identity"><strong id="userName"></strong><span id="userEmail" class="small"></span></span></div><div class="header-warehouse-search" id="headerWarehouseSearchWrap" role="search" aria-label="Tìm mã kho hoặc mã OEM"><div class="header-search-field"><input id="headerWarehouseSearch" type="text" inputmode="search" autocomplete="off" aria-label="Tìm mã kho hoặc mã OEM" placeholder="Tìm mã kho hoặc OEM..." aria-controls="headerWarehouseSearchResults" aria-expanded="false"><button type="button" id="headerWarehouseSearchButton" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></div><div id="headerWarehouseSearchResults" class="header-search-results hidden" role="region" aria-label="Kết quả tìm kiếm" aria-live="polite"></div></div></div></header>
+<header id="appHeader"><div class="header-top"><div class="header-left"><div><h1>Quản lý kho phụ tùng</h1><p>Tìm mã kho · Vị trí · Thùng hàng · Ghi nhận lấy hàng</p></div></div><div class="header-actions"><div class="bell-wrap"><button type="button" class="bell-btn" id="notificationBell" aria-label="Thông báo" title="Thông báo">🔔</button><span id="notificationCount" class="bell-count hidden">0</span></div><button type="button" class="employee-manage-trigger manager-only hidden" id="openEmployeeManager" aria-label="Quản lý nhân viên" title="Quản lý nhân viên">♙</button><button type="button" class="header-icon-btn hidden" id="logout" aria-label="Đăng xuất" title="Đăng xuất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="userBar" class="header-userbar hidden"><div class="user-info"><span class="avatar-wrap"><span id="userAvatar" class="avatar" aria-label="Ảnh đại diện"></span><span class="avatar-online" aria-label="Đang hoạt động" title="Đang hoạt động"></span></span><span class="user-identity"><strong id="userName"></strong><span id="userEmail" class="small"></span></span></div><div class="header-warehouse-search" id="headerWarehouseSearchWrap" role="search" aria-label="Tìm mã kho hoặc mã OEM"><div class="header-search-field"><input id="headerWarehouseSearch" type="text" inputmode="search" autocomplete="off" aria-label="Tìm mã kho hoặc mã OEM" placeholder="Tìm mã kho hoặc OEM..." aria-controls="headerWarehouseSearchResults" aria-expanded="false"><button type="button" id="headerWarehouseSearchButton" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></div><div id="headerWarehouseSearchResults" class="header-search-results hidden" role="region" aria-label="Kết quả tìm kiếm" aria-live="polite"></div></div></div></header>
 <div id="notificationPanel" class="notification-panel hidden"><div class="notification-head"><b>Ghi chú chung</b><button type="button" class="secondary" id="closeNotifications" style="padding:5px 9px">Đóng</button></div><div id="notificationList"></div></div>
+<div id="employeeManagerOverlay" class="employee-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="employeeManagerTitle">
+ <div class="employee-overlay-head"><div><h2 id="employeeManagerTitle">Quản lý nhân viên</h2><p>Tạo tài khoản · Theo dõi trạng thái · Bảo toàn lịch sử cũ</p></div><button type="button" class="employee-overlay-close" id="closeEmployeeManager">Đóng</button></div>
+ <div class="employee-overlay-scroll" id="employeeManagerScroll">
+  <section class="employee-panel">
+   <h3 id="employeeFormTitle">Tạo tài khoản nhân viên</h3>
+   <form id="employeeCreateForm"><div class="employee-form-grid">
+    <div class="field"><label for="newEmployeeName">Tên nhân viên</label><input id="newEmployeeName" name="full_name" required minlength="2" maxlength="80" placeholder="Nhập họ tên"></div>
+    <div class="field"><label for="newEmployeeUsername">Tên đăng nhập</label><input id="newEmployeeUsername" name="username" required minlength="3" maxlength="40" autocomplete="off" placeholder="Ví dụ: nhanvien01"></div>
+    <div class="field"><label for="newEmployeePassword">Mật khẩu</label><input id="newEmployeePassword" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="Ít nhất 8 ký tự"></div>
+   </div><div class="actions"><button type="submit" id="createEmployeeButton">Tạo tài khoản</button></div><p class="employee-error" id="employeeFormError" aria-live="polite"></p></form>
+  </section>
+  <section class="employee-panel"><h3>Danh sách nhân viên</h3>
+   <div class="employee-tools"><input id="employeeSearch" type="search" placeholder="Tìm theo tên hoặc tên đăng nhập..." aria-label="Tìm nhân viên"><div class="employee-filter" id="employeeFilters"><button type="button" class="active" data-employee-filter="all">Tất cả</button><button type="button" data-employee-filter="active">Đang hoạt động</button><button type="button" data-employee-filter="locked">Đã khóa</button></div></div>
+   <div id="employeeList"><div class="employee-empty">Đang tải danh sách...</div></div>
+  </section>
+  <section class="employee-panel hidden" id="employeeReusePanel"><h3>Tái sử dụng tên đăng nhập</h3><p class="muted small">Tài khoản cũ được giữ nguyên ở trạng thái đã sử dụng lại. Nhân viên mới có user_id riêng và lịch sử hoàn toàn riêng.</p><form id="employeeReuseForm"><div class="employee-form-grid">
+   <div class="field"><label for="reuseEmployeeName">Tên nhân viên mới</label><input id="reuseEmployeeName" name="full_name" required minlength="2" maxlength="80"></div>
+   <div class="field"><label for="reuseEmployeeUsername">Tên đăng nhập</label><input id="reuseEmployeeUsername" name="username" class="employee-readonly" readonly></div>
+   <div class="field"><label for="reuseEmployeePassword">Mật khẩu mới</label><input id="reuseEmployeePassword" name="password" type="password" required minlength="8" autocomplete="new-password"></div>
+  </div><div class="actions"><button type="submit" class="good">Tạo tài khoản mới</button><button type="button" class="secondary" id="cancelEmployeeReuse">Hủy</button></div><p class="employee-error" id="employeeReuseError" aria-live="polite"></p></form></section>
+ </div>
+</div>
 <main>
 <section id="setup" class="card hidden"><h2>Chưa cấu hình Supabase</h2><p>Giữ nguyên file config.js đang kết nối dự án của bạn, sau đó tải lại trang.</p></section>
-<section id="auth" class="card hidden"><h2>Đăng nhập kho</h2><form id="loginForm"><div class="field"><label>Email</label><input name="email" type="email" required></div><div class="field"><label>Mật khẩu</label><input name="password" type="password" required></div><button style="width:100%">Đăng nhập</button></form><p id="authMsg" class="muted"></p></section>
+<section id="auth" class="card hidden"><h2>Đăng nhập kho</h2><form id="loginForm"><div class="field"><label>Tên đăng nhập</label><input name="username" type="text" autocomplete="username" required></div><div class="field"><label>Mật khẩu</label><input name="password" type="password" autocomplete="current-password" required></div><button style="width:100%">Đăng nhập</button></form><p id="authMsg" class="muted"></p></section>
 <section id="app" class="hidden">
 <div class="tabs"><button class="tab active" data-tab="inventory">Kho hàng</button><button class="tab" data-tab="history">Lịch sử lấy hàng<span id="pendingTabCount" class="tab-count hidden" aria-label="Số phiếu chờ xác nhận">0</span></button><button class="tab manager-only" data-tab="manage">Quản lý kho</button></div>
 <section id="inventory" class="panel"><div class="card"><div class="row"><div><h2 style="margin:0">Tra cứu kho</h2><span class="muted small">Tìm theo mã kho, tên hàng hoặc OEM.</span></div><input id="search" placeholder="Nhập mã kho / tên / OEM..."></div><div class="location-filter-toolbar"><button type="button" class="location-filter-open" id="openLocationFilter">⌖ Lọc hàng theo vị trí</button></div><div id="inventoryCategoryTabs" class="category-tabs"></div></div><div id="inventoryList"></div><p id="emptyInventory" class="muted hidden">Chưa có dữ liệu kho.</p></section>
@@ -1244,8 +1298,61 @@ function exportStocktake(){
  },{passive:true});
  document.addEventListener('touchcancel',reset,{passive:true});
 })();
-async function start(){if(!window.APP_CONFIG||!APP_CONFIG.url||!APP_CONFIG.anonKey||APP_CONFIG.url.includes('YOUR_')){$('setup').classList.remove('hidden');return}sb=window.supabase.createClient(APP_CONFIG.url,APP_CONFIG.anonKey);let {data:{session}}=await sb.auth.getSession();if(session)await showApp(session);sb.auth.onAuthStateChange(async(_e,s)=>{if(s)await showApp(s);else{$('app').classList.add('hidden');$('userBar').classList.add('hidden');$('logout').classList.add('hidden');$('auth').classList.remove('hidden')}});$('loginForm').onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));$('authMsg').textContent='Đang đăng nhập...';let {error}=await sb.auth.signInWithPassword({email:d.email,password:d.password});$('authMsg').textContent=error?error.message:''}}
-async function showApp(session){currentUser=session.user;if(!String(currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||'').trim()){let entered=prompt('Lần đầu đăng nhập: vui lòng nhập tên hiển thị của bạn. Tên này sẽ xuất hiện trong ghi chú và lịch sử lấy hàng:');if(entered===null||!entered.trim()){await sb.auth.signOut();notify('Bạn cần nhập tên để sử dụng hệ thống.');return}let {data,error:updateError}=await sb.auth.updateUser({data:{full_name:entered.trim()}});if(updateError){notify('Không lưu được tên: '+updateError.message);return}currentUser=data.user||currentUser;}let {data:role,error}=await sb.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();if(error)return notify('Không đọc được quyền tài khoản: '+error.message);isManager=role?.role==='manager';$('auth').classList.add('hidden');$('setup').classList.add('hidden');$('app').classList.remove('hidden');$('userBar').classList.remove('hidden');$('userName').textContent=displayName();$('userEmail').textContent=currentUser.email||'';$('logout').classList.remove('hidden');renderUserAvatar();document.querySelectorAll('.manager-only').forEach(x=>x.classList.toggle('hidden',!isManager));try{await loadAll()}catch(e){notify('Không tải được dữ liệu: '+e.message)}}start();
+
+let employeeRows=[],employeeFilter='all',employeeReuseTarget=null,employeeScrollTop=0;
+async function employeeAdminCall(payload){
+ const {data,error}=await sb.functions.invoke('employee-admin',{body:payload});
+ if(error)throw new Error(data?.error||error.message||'Không gọi được dịch vụ quản lý nhân viên.');
+ if(data?.error)throw new Error(data.error);
+ return data||{};
+}
+function renderEmployeeList(){
+ const q=String($('employeeSearch')?.value||'').trim().toLocaleLowerCase('vi-VN');
+ const rows=employeeRows.filter(x=>(employeeFilter==='all'||x.status===employeeFilter)&&(!q||String(x.full_name||'').toLocaleLowerCase('vi-VN').includes(q)||String(x.username||'').toLocaleLowerCase('vi-VN').includes(q)));
+ $('employeeList').innerHTML=rows.length?rows.map(x=>`<div class="employee-row"><div class="employee-row-main"><strong>${esc(x.full_name||'Chưa có tên')}</strong><small>Tên đăng nhập: <b>${esc(x.username)}</b></small><span class="employee-status ${esc(x.status)}">${x.status==='active'?'Đang hoạt động':x.status==='locked'?'Đã khóa':'Đã tái sử dụng'}</span></div><div class="employee-row-actions">${x.status==='active'?'<button type="button" class="danger" data-employee-lock="'+esc(x.user_id)+'">Khóa tài khoản</button>':''}${x.status==='locked'?'<button type="button" class="secondary" data-employee-lock="'+esc(x.user_id)+'">Đảm bảo khóa</button><button type="button" class="good" data-employee-reuse="'+esc(x.user_id)+'" data-username="'+esc(x.username)+'">Tái sử dụng tên đăng nhập</button>':''}</div></div>`).join(''):'<div class="employee-empty">Không tìm thấy nhân viên phù hợp.</div>';
+}
+async function loadEmployeeRows(){
+ $('employeeList').innerHTML='<div class="employee-empty">Đang tải danh sách...</div>';
+ const data=await employeeAdminCall({action:'list'});employeeRows=Array.isArray(data.employees)?data.employees:[];
+ renderEmployeeList();
+}
+function openEmployeeManager(){
+ if(!isManager)return;
+ employeeScrollTop=window.scrollY;
+ document.body.dataset.employeeScrollLock='1';document.body.style.position='fixed';document.body.style.top=(-employeeScrollTop)+'px';document.body.style.left='0';document.body.style.right='0';document.body.style.width='100%';document.body.style.overflow='hidden';
+ $('employeeManagerOverlay').classList.remove('hidden');$('employeeReusePanel').classList.add('hidden');$('employeeFormError').textContent='';$('employeeReuseError').textContent='';
+ loadEmployeeRows().catch(e=>$('employeeList').innerHTML='<div class="employee-empty">'+esc(e.message)+'</div>');
+ $('closeEmployeeManager').focus();
+}
+function closeEmployeeManager(){
+ $('employeeManagerOverlay').classList.add('hidden');
+ if(document.body.dataset.employeeScrollLock){document.body.style.position='';document.body.style.top='';document.body.style.left='';document.body.style.right='';document.body.style.width='';document.body.style.overflow='';delete document.body.dataset.employeeScrollLock;window.scrollTo(0,employeeScrollTop);}
+}
+$('openEmployeeManager').addEventListener('click',openEmployeeManager);
+$('closeEmployeeManager').addEventListener('click',closeEmployeeManager);
+$('employeeSearch').addEventListener('input',renderEmployeeList);
+$('employeeFilters').addEventListener('click',e=>{const b=e.target.closest('[data-employee-filter]');if(!b)return;employeeFilter=b.dataset.employeeFilter;$('employeeFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderEmployeeList();});
+$('employeeList').addEventListener('click',async e=>{
+ const lock=e.target.closest('[data-employee-lock]'),reuse=e.target.closest('[data-employee-reuse]');
+ if(lock){if(!confirm('Khóa tài khoản này? Nhân viên sẽ không thể đăng nhập bằng tài khoản này nữa.'))return;try{await employeeAdminCall({action:'lock',user_id:lock.dataset.employeeLock});await loadEmployeeRows();}catch(err){notify('Không khóa được tài khoản: '+err.message);}return;}
+ if(reuse){employeeReuseTarget=reuse.dataset.employeeReuse;$('reuseEmployeeUsername').value=reuse.dataset.username||'';$('reuseEmployeeName').value='';$('reuseEmployeePassword').value='';$('employeeReuseError').textContent='';$('employeeReusePanel').classList.remove('hidden');$('reuseEmployeeName').focus();}
+});
+$('employeeCreateForm').addEventListener('submit',async e=>{
+ e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const btn=$('createEmployeeButton');btn.disabled=true;$('employeeFormError').textContent='Đang tạo tài khoản...';
+ try{await employeeAdminCall({action:'create',...d});e.target.reset();$('employeeFormError').textContent='Đã tạo tài khoản nhân viên.';await loadEmployeeRows();}
+ catch(err){$('employeeFormError').textContent=err.message;}
+ finally{btn.disabled=false;}
+});
+$('employeeReuseForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!employeeReuseTarget)return;const d=Object.fromEntries(new FormData(e.target));const btn=e.submitter;btn.disabled=true;$('employeeReuseError').textContent='Đang tạo tài khoản mới...';
+ try{await employeeAdminCall({action:'reuse',user_id:employeeReuseTarget,...d});e.target.reset();employeeReuseTarget=null;$('employeeReusePanel').classList.add('hidden');await loadEmployeeRows();}
+ catch(err){$('employeeReuseError').textContent=err.message;}
+ finally{btn.disabled=false;}
+});
+$('cancelEmployeeReuse').addEventListener('click',()=>{$('employeeReusePanel').classList.add('hidden');employeeReuseTarget=null;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('employeeManagerOverlay').classList.contains('hidden'))closeEmployeeManager();});
+async function start(){if(!window.APP_CONFIG||!APP_CONFIG.url||!APP_CONFIG.anonKey||APP_CONFIG.url.includes('YOUR_')){$('setup').classList.remove('hidden');return}sb=window.supabase.createClient(APP_CONFIG.url,APP_CONFIG.anonKey);let {data:{session}}=await sb.auth.getSession();if(session)await showApp(session);sb.auth.onAuthStateChange(async(_e,s)=>{if(s)await showApp(s);else{$('app').classList.add('hidden');$('userBar').classList.add('hidden');$('logout').classList.add('hidden');$('auth').classList.remove('hidden')}});$('loginForm').onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));$('authMsg').textContent='Đang đăng nhập...';let {data,error}=await sb.functions.invoke('employee-admin',{body:{action:'login',username:d.username,password:d.password}});if(error||data?.error||!data?.session){$('authMsg').textContent=data?.error||error?.message||'Không đăng nhập được.';return;}const {error:setError}=await sb.auth.setSession(data.session);$('authMsg').textContent=setError?setError.message:''}}
+async function showApp(session){currentUser=session.user;if(!String(currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||'').trim()){let entered=prompt('Lần đầu đăng nhập: vui lòng nhập tên hiển thị của bạn. Tên này sẽ xuất hiện trong ghi chú và lịch sử lấy hàng:');if(entered===null||!entered.trim()){await sb.auth.signOut();notify('Bạn cần nhập tên để sử dụng hệ thống.');return}let {data,error:updateError}=await sb.auth.updateUser({data:{full_name:entered.trim()}});if(updateError){notify('Không lưu được tên: '+updateError.message);return}currentUser=data.user||currentUser;}let {data:role,error}=await sb.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();if(error)return notify('Không đọc được quyền tài khoản: '+error.message);isManager=role?.role==='manager';$('auth').classList.add('hidden');$('setup').classList.add('hidden');$('app').classList.remove('hidden');$('userBar').classList.remove('hidden');$('userName').textContent=displayName();$('userEmail').textContent=currentUser.user_metadata?.employee_username?'Tài khoản nhân viên':(currentUser.email||'');$('logout').classList.remove('hidden');renderUserAvatar();document.querySelectorAll('.manager-only').forEach(x=>x.classList.toggle('hidden',!isManager));try{await loadAll()}catch(e){notify('Không tải được dữ liệu: '+e.message)}}start();
 
 /* Đồng bộ chiều cao các thanh điều hướng cố định để không chồng lấp */
 (function(){

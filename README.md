@@ -18,3 +18,25 @@ Trong GitHub Repository > Settings > Secrets and variables > Actions, tạo 3 se
 
 ## Giới hạn kiểm thử
 Gói được tạo từ mã nguồn bạn cung cấp; chưa kết nối hoặc chạy trên Supabase/GitHub thật. Hãy kiểm tra website sau deploy và thử trên dữ liệu thử trước khi dùng chính thức.
+
+
+## Quản lý nhân viên (nhánh thử nghiệm)
+
+Các file bổ sung trên nhánh `feature/employee-management`:
+- `supabase_employee_management.sql`: tạo hồ sơ tên đăng nhập cho các Auth user hiện tại, hồ sơ nhân viên mới, và restrictive RLS gate theo trạng thái active.
+- `supabase/functions/employee-admin/index.ts`: Edge Function xử lý đăng nhập bằng tên đăng nhập, liệt kê/tạo/khóa/tái sử dụng tài khoản. Service-role key chỉ được đọc từ Edge Function secrets.
+- `supabase/config.toml`: tắt xác thực JWT tự động ở gateway cho function này vì action đăng nhập chưa có session; các action quản trị vẫn tự xác minh bearer token và role manager trong function.
+
+### Các bước cần thực hiện trước khi dùng
+
+1. Sao lưu database hiện tại và kiểm tra bản sao lưu có thể khôi phục.
+2. Trong Supabase SQL Editor, chạy riêng `supabase_employee_management.sql`. Không chạy lại `supabase_setup.sql`.
+3. Cài Supabase CLI, liên kết đúng project, sau đó đặt secrets:
+   `supabase secrets set SUPABASE_URL=... SUPABASE_ANON_KEY=... SUPABASE_SERVICE_ROLE_KEY=...`
+4. Deploy function từ thư mục repo:
+   `supabase functions deploy employee-admin --no-verify-jwt`
+   (Function tự kiểm tra manager token cho mọi action quản trị; chỉ action login được phép gọi không có session.)
+5. Lưu ý: hồ sơ tài khoản hiện tại được tạo với tên đăng nhập dựa trên phần trước dấu @ trong email. Kiểm tra danh sách và xử lý trùng tên trước khi thông báo tài khoản cho nhân viên.
+6. Kiểm tra đăng nhập, tạo mới, khóa, tái sử dụng trên tài khoản thử trước. Không merge nhánh này vào `main` trước khi kiểm thử.
+
+Không đặt `SUPABASE_SERVICE_ROLE_KEY` trong `config.js`, HTML, GitHub Pages hoặc bất kỳ file frontend nào.
