@@ -16,7 +16,7 @@ const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const normalize = (v: unknown) => String(v ?? "").trim().toLowerCase();
 const cleanName = (v: unknown) => String(v ?? "").trim().replace(/\s+/g, " ");
-const usernameOk = (v: string) => /^[a-z0-9][a-z0-9._-]{2,39}$/.test(v);
+const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 254;
 
 async function managerFromRequest(req: Request) {
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
@@ -32,22 +32,21 @@ function authEmail(userId: string) {
   const projectRef = new URL(url).hostname.split(".")[0];
   return `staff.${userId.replace(/-/g, "")}@${projectRef}.supabase.co`;
 }
-async function createIdentity(username: string, fullName: string, password: string) {
-  const userId = crypto.randomUUID();
-  const email = authEmail(userId);
+async function createIdentity(email: string, fullName: string, password: string) {
+  const normalizedEmail = normalize(email);
   const { data, error } = await admin.auth.admin.createUser({
-    email, password, email_confirm: true,
-    user_metadata: { full_name: fullName, employee_username: username },
+    email: normalizedEmail, password, email_confirm: true,
+    user_metadata: { full_name: fullName },
   });
   if (error || !data.user) throw new Error(error?.message || "CREATE_AUTH_USER_FAILED");
   const { error: profileError } = await admin.from("employee_profiles").insert({
-    user_id: data.user.id, username, full_name: fullName, status: "active",
+    user_id: data.user.id, username: normalizedEmail, full_name: fullName, status: "active",
   });
   if (profileError) {
     await admin.auth.admin.deleteUser(data.user.id);
     throw new Error(profileError.message);
   }
-  return { user_id: data.user.id, username, full_name: fullName, status: "active" };
+  return { user_id: data.user.id, username: normalizedEmail, full_name: fullName, status: "active" };
 }
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -83,13 +82,13 @@ Deno.serve(async (req) => {
       return reply({ employees: (data || []).filter((x: { user_id: string }) => employeeIds.has(x.user_id)) });
     }
     if (action === "create") {
-      const username = normalize(body.username), fullName = cleanName(body.full_name), password = String(body.password || "");
-      if (!usernameOk(username)) return reply({ error: "Tên đăng nhập cần 3–40 ký tự: chữ thường, số, dấu chấm, gạch ngang hoặc gạch dưới." }, 400);
+      const email = normalize(body.email), fullName = cleanName(body.full_name), password = String(body.password || "");
+      if (!emailOk(email)) return reply({ error: "Vui lòng nhập địa chỉ email hợp lệ." }, 400);
       if (fullName.length < 2 || fullName.length > 80) return reply({ error: "Tên nhân viên cần từ 2 đến 80 ký tự." }, 400);
       if (password.length < 8) return reply({ error: "Mật khẩu cần ít nhất 8 ký tự." }, 400);
-      const { data: exists } = await admin.from("employee_profiles").select("user_id").eq("username", username).in("status", ["active","locked"]).maybeSingle();
-      if (exists) return reply({ error: "Tên đăng nhập đang được sử dụng. Hãy khóa tài khoản cũ trước khi tái sử dụng." }, 409);
-      return reply({ employee: await createIdentity(username, fullName, password) }, 201);
+      const { data: exists } = await admin.from("employee_profiles").select("user_id").eq("username", email).in("status", ["active","locked"]).maybeSingle();
+      if (exists) return reply({ error: "Email này đang được sử dụng." }, 409);
+      return reply({ employee: await createIdentity(email, fullName, password) }, 201);
     }
     if (action === "lock") {
       const userId = String(body.user_id || "");
@@ -109,18 +108,17 @@ Deno.serve(async (req) => {
     }
     if (action === "reuse") {
       const userId = String(body.user_id || "");
-      const username = normalize(body.username), fullName = cleanName(body.full_name), password = String(body.password || "");
+      const email = normalize(body.email), fullName = cleanName(body.full_name), password = String(body.password || "");
       const { data: old, error } = await admin.from("employee_profiles").select("user_id,username,status").eq("user_id", userId).maybeSingle();
       if (error || !old || old.status !== "locked") return reply({ error: "Chỉ có thể tái sử dụng tên đăng nhập của nhân viên đã khóa." }, 409);
       const { data: oldRole } = await admin.from("user_roles").select("role").eq("user_id", userId).maybeSingle();
       if (oldRole?.role !== "employee") return reply({ error: "Chỉ có thể tái sử dụng tài khoản nhân viên." }, 403);
-      if (username !== normalize(old.username)) return reply({ error: "Tên đăng nhập không khớp tài khoản cũ." }, 400);
-      if (!usernameOk(username) || fullName.length < 2 || fullName.length > 80 || password.length < 8)
-        return reply({ error: "Kiểm tra lại tên nhân viên và mật khẩu (ít nhất 8 ký tự)." }, 400);
+      if (!emailOk(email) || fullName.length < 2 || fullName.length > 80 || password.length < 8)
+        return reply({ error: "Kiểm tra email, tên nhân viên và mật khẩu (ít nhất 8 ký tự)." }, 400);
       const { error: retireError } = await admin.from("employee_profiles").update({ status: "reused" }).eq("user_id", userId);
       if (retireError) throw retireError;
       try {
-        const employee = await createIdentity(username, fullName, password);
+        const employee = await createIdentity(email, fullName, password);
         return reply({ employee }, 201);
       } catch (e) {
         await admin.from("employee_profiles").update({ status: "locked" }).eq("user_id", userId);
