@@ -95,15 +95,15 @@ Deno.serve(async (req) => {
       if (!userId || userId === actor.id) return reply({ error: "Không thể khóa tài khoản đang đăng nhập." }, 400);
       const { data: profile, error } = await admin.from("employee_profiles").select("user_id,status").eq("user_id", userId).maybeSingle();
       if (error || !profile) return reply({ error: "Không tìm thấy nhân viên." }, 404);
-      if (profile.status !== "active") return reply({ error: "Tài khoản không ở trạng thái hoạt động." }, 409);
+      if (!["active", "locked"].includes(profile.status)) return reply({ error: "Tài khoản không thể khóa ở trạng thái hiện tại." }, 409);
       const { data: targetRole } = await admin.from("user_roles").select("role").eq("user_id", userId).maybeSingle();
       if (targetRole?.role !== "employee") return reply({ error: "Chỉ có thể khóa tài khoản nhân viên." }, 403);
-      // Ban Auth first. If the profile update then fails, retrying this action is safe:
-      // the account remains active in the profile but is already banned, and this branch can run again.
-      const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
-      if (banError) throw banError;
+      // Lock the profile first so login and existing sessions are denied by the app's RLS gate.
+      // The action is idempotent: if Auth banning fails, it can be retried for a locked profile.
       const { error: updateError } = await admin.from("employee_profiles").update({ status: "locked" }).eq("user_id", userId);
       if (updateError) throw updateError;
+      const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
+      if (banError) throw banError;
       return reply({ success: true });
     }
     if (action === "reuse") {
