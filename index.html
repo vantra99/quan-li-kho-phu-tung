@@ -1400,14 +1400,10 @@ function exportStocktake(){
  }
 }
 
-/* Kéo từ trên xuống để làm mới dữ liệu trên điện thoại */
+/* Kéo từ trên xuống để làm mới dữ liệu trên điện thoại — giữ chức năng, không hiện thông báo */
 (function setupPullToRefresh(){
  let startY=0,pulling=false,armed=false,busy=false;
- const indicator=document.createElement('div');
- indicator.id='pullRefreshIndicator';
- indicator.textContent='Kéo xuống để tải lại';
- document.body.appendChild(indicator);
- function reset(){pulling=false;armed=false;indicator.classList.remove('visible');}
+ function reset(){pulling=false;armed=false;}
  document.addEventListener('touchstart',e=>{
    if(busy||e.touches.length!==1||window.scrollY>2)return;
    const target=e.target;
@@ -1418,21 +1414,20 @@ function exportStocktake(){
    if(!pulling||busy||!e.touches.length)return;
    const delta=e.touches[0].clientY-startY;
    if(delta<0){reset();return;}
-   if(delta>12){indicator.classList.add('visible');indicator.textContent=delta>78?'Thả tay để tải lại':'Kéo xuống để tải lại';armed=delta>78;}
+   if(delta>78)armed=true;
  },{passive:true});
  document.addEventListener('touchend',async()=>{
    if(!pulling)return;
    const shouldRefresh=armed&&window.scrollY<=2;
    reset();
    if(!shouldRefresh||busy||!sb||!currentUser)return;
-   busy=true;indicator.textContent='Đang tải dữ liệu...';indicator.classList.add('visible');
-   try{await loadAll();indicator.textContent='Đã cập nhật';}
-   catch(err){indicator.textContent='Tải lại thất bại';notify('Không tải lại được dữ liệu: '+(err.message||err));}
-   finally{setTimeout(()=>indicator.classList.remove('visible'),1100);busy=false;}
+   busy=true;
+   try{await loadAll();}
+   catch(err){notify('Không tải lại được dữ liệu: '+(err.message||err));}
+   finally{busy=false;}
  },{passive:true});
  document.addEventListener('touchcancel',reset,{passive:true});
 })();
-
 let employeeRows=[],employeeFilter='active',employeeScrollTop=0,employeeAccessMonitor=null,employeeAccessCheckRunning=false;
 async function employeeAdminCall(payload){
  const {data,error}=await sb.functions.invoke('employee-admin',{body:payload});
