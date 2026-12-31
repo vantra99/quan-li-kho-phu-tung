@@ -1069,11 +1069,14 @@ function notify(s){alert(s)}function isBrakePart(item){return String(item?.categ
 function reservedQty(boxId){return requests.filter(r=>r.box_id===boxId&&r.status==='pending').reduce((sum,r)=>sum+Number(r.quantity||0),0)}
 function availableQty(box){return Math.max(0,Number(box?.quantity_remaining||0)-reservedQty(box?.id))}
 function scrollToTabStart(target,includeManageSubtabs=false){if(!target)return;requestAnimationFrame(()=>{const headerHeight=document.getElementById('appHeader')?.getBoundingClientRect().height||0;const mainTabsHeight=document.querySelector('#app>.tabs')?.getBoundingClientRect().height||0;const subTabs=includeManageSubtabs?document.querySelector('#manage .manage-subtabs'):null;const subTabsHeight=subTabs?.getBoundingClientRect().height||0;const top=window.scrollY+target.getBoundingClientRect().top-headerHeight-mainTabsHeight-subTabsHeight-10;window.scrollTo({top:Math.max(0,top),behavior:'smooth'});});}
-function tab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!==t));if(t==='history')renderHistory();scrollToTabStart($(t),t==='manage')}
+function tab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('hidden',p.id!==t));if(t==='history'||t==='manage'){loadHistoryData().then(()=>{if(t==='history')renderHistory();else renderManage();}).catch(e=>notify('Không tải được dữ liệu: '+(e?.message||e)));}scrollToTabStart($(t),t==='manage')}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 function normalizeLocation(value){return String(value||'').trim().toLocaleUpperCase('vi-VN').replace(/\s*-\s*/g,'-').replace(/\s+/g,' ')}
 async function reconcileExistingLocations(rows){if(!isManager)return false;let changed=false;const groups=new Map();for(const loc of rows){const canonical=normalizeLocation(loc.location_code),key=loc.part_id+'|'+canonical;if(!groups.has(key))groups.set(key,[]);groups.get(key).push({...loc,canonical})}for(const group of groups.values()){const keeper=group.find(x=>String(x.location_code||'')===x.canonical)||group[0];if(keeper.location_code!==keeper.canonical){const {error}=await sb.from('inventory_locations').update({location_code:keeper.canonical}).eq('id',keeper.id);if(error)throw error;changed=true;}for(const duplicate of group){if(duplicate.id===keeper.id)continue;const {error:moveError}=await sb.from('inventory_boxes').update({location_id:keeper.id}).eq('location_id',duplicate.id);if(moveError)throw moveError;const {error:deleteError}=await sb.from('inventory_locations').delete().eq('id',duplicate.id);if(deleteError)throw deleteError;changed=true;}}return changed;}
-async function loadAll(){const [a,b,c,d,e,f]=await Promise.all([sb.from('parts').select('*').order('bin_code'),sb.from('inventory_locations').select('*').order('location_code'),sb.from('inventory_boxes').select('*').order('box_code'),sb.from('pick_requests').select('*').order('created_at',{ascending:false}),sb.from('part_notes').select('*').order('created_at',{ascending:false}),sb.from('part_note_reads').select('note_id').eq('user_id',currentUser.id)]);for(const x of [a,b,c,d,e,f])if(x.error)throw x.error;items=a.data||[];locations=b.data||[];boxes=c.data||[];requests=d.data||[];notes=e.data||[];noteReads=f.data||[];if(isManager){const repaired=await reconcileExistingLocations(locations);if(repaired){const [lr,br]=await Promise.all([sb.from('inventory_locations').select('*').order('location_code'),sb.from('inventory_boxes').select('*').order('box_code')]);if(lr.error)throw lr.error;if(br.error)throw br.error;locations=lr.data||[];boxes=br.data||[]}}renderAll()}
+let historyLoaded=false,historyLoading=null,notesLoaded=false,notesLoading=null,noteReadsLoaded=false;
+async function loadHistoryData(){if(historyLoaded)return;if(historyLoading)return historyLoading;historyLoading=(async()=>{const {data,error}=await sb.from('pick_requests').select('*').order('created_at',{ascending:false});if(error)throw error;requests=data||[];historyLoaded=true;renderHistory();$('pendingTabCount').textContent=requests.filter(r=>r.status==='pending').length;$('pendingTabCount').classList.toggle('hidden',!requests.some(r=>r.status==='pending'));})().finally(()=>{historyLoading=null});return historyLoading}
+async function loadNotesData(withReads=false){if(notesLoading)return notesLoading;if(notesLoaded&&(!withReads||noteReadsLoaded))return;notesLoading=(async()=>{const jobs=[sb.from('part_notes').select('*').order('created_at',{ascending:false})];if(withReads)jobs.push(sb.from('part_note_reads').select('note_id').eq('user_id',currentUser.id));const results=await Promise.all(jobs);for(const x of results)if(x.error)throw x.error;notes=results[0].data||[];notesLoaded=true;if(withReads){noteReads=results[1].data||[];noteReadsLoaded=true;}renderInventory();renderNotifications();})().finally(()=>{notesLoading=null});return notesLoading}
+async function loadAll(){const requestQuery=historyLoaded?sb.from('pick_requests').select('*').order('created_at',{ascending:false}):sb.from('pick_requests').select('*').eq('status','pending').order('created_at',{ascending:false});const jobs=[sb.from('parts').select('*').order('bin_code'),sb.from('inventory_locations').select('*').order('location_code'),sb.from('inventory_boxes').select('*').order('box_code'),requestQuery];if(notesLoaded)jobs.push(sb.from('part_notes').select('*').order('created_at',{ascending:false}));if(noteReadsLoaded)jobs.push(sb.from('part_note_reads').select('note_id').eq('user_id',currentUser.id));const results=await Promise.all(jobs);for(const x of results)if(x.error)throw x.error;items=results[0].data||[];locations=results[1].data||[];boxes=results[2].data||[];requests=results[3].data||[];let index=4;if(notesLoaded)notes=results[index++].data||[];if(noteReadsLoaded)noteReads=results[index].data||[];if(isManager){const repaired=await reconcileExistingLocations(locations);if(repaired){const [lr,br]=await Promise.all([sb.from('inventory_locations').select('*').order('location_code'),sb.from('inventory_boxes').select('*').order('box_code')]);if(lr.error)throw lr.error;if(br.error)throw br.error;locations=lr.data||[];boxes=br.data||[]}}renderAll()}
 function renderAll(){const pendingCount=requests.filter(r=>r.status==='pending').length;$('pendingTabCount').textContent=pendingCount;$('pendingTabCount').classList.toggle('hidden',pendingCount===0);renderInventory();renderHistory();renderManage();renderNotifications();}
 function categoryValues(){return [...new Set(items.map(i=>String(i.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'))}
 function categoryTabs(target,selected,onSelect){let cats=categoryValues();const el=$(target);el.innerHTML=[['all','Tất cả'],...cats.map(c=>[c,c])].map(([v,label])=>`<button type="button" class="category-tab ${selected===v?'active':''}" data-category="${esc(v)}">${esc(label)}</button>`).join('');el.querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>window[onSelect](btn.dataset.category)));}
@@ -1166,7 +1169,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('locationFilterM
 function renderNotifications(){const read=new Set(noteReads.map(x=>x.note_id));const unread=notes.filter(n=>!read.has(n.id)).length;const badge=$('notificationCount');badge.textContent=unread>99?'99+':String(unread);badge.classList.toggle('hidden',unread===0);$('notificationList').innerHTML=notes.length?notes.map(n=>{const part=items.find(i=>i.id===n.part_id),seen=read.has(n.id);return `<button type="button" class="notification-row ${seen?'':'unread'}" onclick="openPartNote('${n.id}')"><strong>${esc(part?.bin_code||'Mã kho')}</strong><span>${esc(n.note)}</span><small>${esc(n.author_name||'Người dùng')} · ${n.created_at?new Date(n.created_at).toLocaleString('vi-VN'):''}${seen?' · Đã xem':' · Chưa xem'}</small></button>`}).join(''):'<div class="notification-empty">Chưa có ghi chú nào.</div>';}
 window.openPartNote=async id=>{const n=notes.find(x=>x.id===id);if(!n)return;const seen=noteReads.some(x=>x.note_id===id);if(!seen){const {error}=await sb.from('part_note_reads').upsert({note_id:id,user_id:currentUser.id},{onConflict:'note_id,user_id'});if(error)return notify('Không đánh dấu đã xem được: '+error.message);noteReads.push({note_id:id});renderNotifications();}$('notificationPanel').classList.add('hidden');tab('inventory');const part=items.find(i=>i.id===n.part_id);if(part){$('search').value='';inventoryCategory='all';renderInventory();setTimeout(()=>{const el=[...document.querySelectorAll('.warehouse-card')].find(x=>x.dataset.partId===String(part.id));if(el){const tabs=document.querySelector('#app .tabs');const tabsBottom=tabs?tabs.getBoundingClientRect().bottom:0;const targetTop=window.scrollY+el.getBoundingClientRect().top-tabsBottom-12;window.scrollTo({top:Math.max(0,targetTop),behavior:'smooth'});el.classList.add('search-result-highlight');setTimeout(()=>el.classList.remove('search-result-highlight'),2400);}},80);}};
 window.deletePartNote=async id=>{if(!isManager)return;const n=notes.find(x=>x.id===id);if(!n)return;if(!confirm('Xóa vĩnh viễn ghi chú này khỏi hệ thống? Tất cả quản lý và nhân viên sẽ không còn nhìn thấy ghi chú.'))return;const {data,error}=await sb.rpc('delete_part_note',{p_note_id:id});if(error)return notify('Không xóa được ghi chú: '+error.message);notify(data||'Đã xóa vĩnh viễn ghi chú.');await loadAll()};
-$('notificationBell').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('notificationPanel').classList.toggle('hidden')});$('closeNotifications').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('notificationPanel').classList.add('hidden')});document.addEventListener('click',e=>{if(!$('notificationPanel').contains(e.target)&&!$('notificationBellWrap').contains(e.target))$('notificationPanel').classList.add('hidden')});
+$('notificationBell').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const opening=$('notificationPanel').classList.contains('hidden');$('notificationPanel').classList.toggle('hidden');if(opening)loadNotesData(true).catch(err=>notify('Không tải được thông báo: '+(err?.message||err)));});$('closeNotifications').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('notificationPanel').classList.add('hidden')});document.addEventListener('click',e=>{if(!$('notificationPanel').contains(e.target)&&!$('notificationBellWrap').contains(e.target))$('notificationPanel').classList.add('hidden')});
 window.saveNote=async id=>{let el=$('note-'+id),v=el.value.trim();if(!v)return notify('Nhập ghi chú trước khi gửi.');let {error}=await sb.from('part_notes').insert({part_id:id,user_id:currentUser.id,author_name:displayName(),note:v});if(error)return notify(error.message);el.value='';await loadAll()};
 window.editItem=id=>{if(!isManager||!items.some(x=>x.id===id))return;window.editingPartId=id;renderInventory();};
 window.cancelItemEdit=()=>{window.editingPartId=null;renderInventory();};
@@ -1400,34 +1403,7 @@ function exportStocktake(){
  }
 }
 
-/* Kéo từ trên xuống để làm mới dữ liệu trên điện thoại — giữ chức năng, không hiện thông báo */
-(function setupPullToRefresh(){
- let startY=0,pulling=false,armed=false,busy=false;
- function reset(){pulling=false;armed=false;}
- document.addEventListener('touchstart',e=>{
-   if(busy||e.touches.length!==1||window.scrollY>2)return;
-   const target=e.target;
-   if(target.closest('input,textarea,select,button,[contenteditable="true"],.modal:not(.hidden)'))return;
-   startY=e.touches[0].clientY;pulling=true;armed=false;
- },{passive:true});
- document.addEventListener('touchmove',e=>{
-   if(!pulling||busy||!e.touches.length)return;
-   const delta=e.touches[0].clientY-startY;
-   if(delta<0){reset();return;}
-   if(delta>78)armed=true;
- },{passive:true});
- document.addEventListener('touchend',async()=>{
-   if(!pulling)return;
-   const shouldRefresh=armed&&window.scrollY<=2;
-   reset();
-   if(!shouldRefresh||busy||!sb||!currentUser)return;
-   busy=true;
-   try{await loadAll();}
-   catch(err){notify('Không tải lại được dữ liệu: '+(err.message||err));}
-   finally{busy=false;}
- },{passive:true});
- document.addEventListener('touchcancel',reset,{passive:true});
-})();
+/* Vuốt xuống chỉ cuộn trang, không kích hoạt tải lại dữ liệu. */
 let employeeRows=[],employeeFilter='active',employeeScrollTop=0,employeeAccessMonitor=null,employeeAccessCheckRunning=false;
 async function employeeAdminCall(payload){
  const {data,error}=await sb.functions.invoke('employee-admin',{body:payload});
@@ -1599,7 +1575,7 @@ async function showApp(session){
  }
  isManager=role?.role==='manager';
  document.querySelectorAll('.manager-only').forEach(x=>x.classList.toggle('hidden',!isManager));
- try{await loadAll();startEmployeeAccessMonitor();}
+ try{await loadAll();startEmployeeAccessMonitor();loadNotesData(false).catch(e=>console.warn('Tải ghi chú nền thất bại:',e));}
  catch(e){notify('Không tải được dữ liệu: '+(e?.message||e));}
  finally{$('appLoading').classList.add('hidden');}
 }
