@@ -74,7 +74,12 @@ Deno.serve(async (req) => {
       const { data, error } = await admin.from("employee_profiles")
         .select("user_id,username,full_name,status,created_at").order("created_at", { ascending: false });
       if (error) throw error;
-      return reply({ employees: data || [] });
+      const ids = (data || []).map((x: { user_id: string }) => x.user_id);
+      if (!ids.length) return reply({ employees: [] });
+      const { data: roles, error: roleError } = await admin.from("user_roles").select("user_id,role").in("user_id", ids);
+      if (roleError) throw roleError;
+      const employeeIds = new Set((roles || []).filter((x: { role: string }) => x.role === "employee").map((x: { user_id: string }) => x.user_id));
+      return reply({ employees: (data || []).filter((x: { user_id: string }) => employeeIds.has(x.user_id)) });
     }
     if (action === "create") {
       const username = normalize(body.username), fullName = cleanName(body.full_name), password = String(body.password || "");
@@ -91,6 +96,8 @@ Deno.serve(async (req) => {
       const { data: profile, error } = await admin.from("employee_profiles").select("user_id,status").eq("user_id", userId).maybeSingle();
       if (error || !profile) return reply({ error: "Không tìm thấy nhân viên." }, 404);
       if (profile.status !== "active") return reply({ error: "Tài khoản không ở trạng thái hoạt động." }, 409);
+      const { data: targetRole } = await admin.from("user_roles").select("role").eq("user_id", userId).maybeSingle();
+      if (targetRole?.role !== "employee") return reply({ error: "Chỉ có thể khóa tài khoản nhân viên." }, 403);
       const { error: updateError } = await admin.from("employee_profiles").update({ status: "locked" }).eq("user_id", userId);
       if (updateError) throw updateError;
       const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
@@ -102,6 +109,8 @@ Deno.serve(async (req) => {
       const username = normalize(body.username), fullName = cleanName(body.full_name), password = String(body.password || "");
       const { data: old, error } = await admin.from("employee_profiles").select("user_id,username,status").eq("user_id", userId).maybeSingle();
       if (error || !old || old.status !== "locked") return reply({ error: "Chỉ có thể tái sử dụng tên đăng nhập của nhân viên đã khóa." }, 409);
+      const { data: oldRole } = await admin.from("user_roles").select("role").eq("user_id", userId).maybeSingle();
+      if (oldRole?.role !== "employee") return reply({ error: "Chỉ có thể tái sử dụng tài khoản nhân viên." }, 403);
       if (username !== normalize(old.username)) return reply({ error: "Tên đăng nhập không khớp tài khoản cũ." }, 400);
       if (!usernameOk(username) || fullName.length < 2 || fullName.length > 80 || password.length < 8)
         return reply({ error: "Kiểm tra lại tên nhân viên và mật khẩu (ít nhất 8 ký tự)." }, 400);
