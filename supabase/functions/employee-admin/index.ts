@@ -30,13 +30,13 @@ async function managerFromRequest(req: Request) {
 }
 function authEmail(userId: string) {
   const projectRef = new URL(url).hostname.split(".")[0];
-  return `staff.${userId.replace(/-/g, "")}@${projectRef}.supabase.internal`;
+  return `staff.${userId.replace(/-/g, "")}@${projectRef}.supabase.co`;
 }
 async function createIdentity(username: string, fullName: string, password: string) {
   const userId = crypto.randomUUID();
   const email = authEmail(userId);
   const { data, error } = await admin.auth.admin.createUser({
-    id: userId, email, password, email_confirm: true,
+    email, password, email_confirm: true,
     user_metadata: { full_name: fullName, employee_username: username },
   });
   if (error || !data.user) throw new Error(error?.message || "CREATE_AUTH_USER_FAILED");
@@ -95,7 +95,6 @@ Deno.serve(async (req) => {
       if (updateError) throw updateError;
       const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
       if (banError) throw banError;
-      await admin.auth.admin.signOut(userId, "global");
       return reply({ success: true });
     }
     if (action === "reuse") {
