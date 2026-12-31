@@ -963,6 +963,17 @@ button[aria-busy="true"]{filter:brightness(.88);cursor:progress}
 #appHeader .bell-btn:hover,
 #appHeader .employee-manage-trigger:hover{background:#f8fafc}
 #appHeader .header-icon-btn{background:#fff1f2;color:#dc2626;border-color:#fecdd3}
+
+/* Quản lý nhân viên - bộ đếm và trạng thái theo prototype */
+.employee-count-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 13px}
+.employee-count-card{min-width:0;padding:12px 13px;border:1px solid #e4e7ec;border-radius:11px;background:#f8fafc}
+.employee-count-card small{display:block;color:#667085;font-size:12px;line-height:1.4}
+.employee-count-card strong{display:block;margin-top:3px;color:#067647;font-size:25px;line-height:1.2;font-weight:850;font-variant-numeric:tabular-nums}
+.employee-count-card.locked strong{color:#b42318}
+.employee-row-archived{background:#f9fafb;color:#667085}
+.employee-status.archived{background:#eef2f6;color:#475467}
+.employee-row-note{display:block;margin-top:5px;color:#667085;font-size:12px;line-height:1.45}
+@media(max-width:700px){.employee-count-card{padding:10px}.employee-count-card strong{font-size:23px}}
 </style></head><body>
 <header id="appHeader"><div class="header-top"><div class="header-left"><div><h1>Quản lý kho phụ tùng</h1><p>Tìm mã kho · Vị trí · Thùng hàng · Ghi nhận lấy hàng</p></div></div><div class="header-actions"><div class="bell-wrap hidden" id="notificationBellWrap"><button type="button" class="bell-btn" id="notificationBell" aria-label="Thông báo" title="Thông báo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="notificationCount" class="bell-count hidden">0</span></div><button type="button" class="employee-manage-trigger manager-only hidden" id="openEmployeeManager" aria-label="Quản lý nhân viên" title="Quản lý nhân viên"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="header-icon-btn hidden" id="logout" aria-label="Đăng xuất" title="Đăng xuất"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="userBar" class="header-userbar hidden"><div class="user-info"><span class="avatar-wrap"><span id="userAvatar" class="avatar" aria-label="Ảnh đại diện"></span><span class="avatar-online" aria-label="Đang hoạt động" title="Đang hoạt động"></span></span><span class="user-identity"><strong id="userName"></strong><span id="userEmail" class="small"></span></span></div><div class="header-warehouse-search" id="headerWarehouseSearchWrap" role="search" aria-label="Tìm mã kho hoặc mã OEM"><div class="header-search-field"><input id="headerWarehouseSearch" type="text" inputmode="search" autocomplete="off" aria-label="Tìm mã kho hoặc mã OEM" placeholder="Tìm mã kho hoặc OEM..." aria-controls="headerWarehouseSearchResults" aria-expanded="false"><button type="button" id="headerWarehouseSearchButton" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button></div><div id="headerWarehouseSearchResults" class="header-search-results hidden" role="region" aria-label="Kết quả tìm kiếm" aria-live="polite"></div></div></div></header>
 <div id="notificationPanel" class="notification-panel hidden"><div class="notification-head"><b>Ghi chú chung</b><button type="button" class="secondary" id="closeNotifications" style="padding:5px 9px">Đóng</button></div><div id="notificationList"></div></div>
@@ -974,8 +985,8 @@ button[aria-busy="true"]{filter:brightness(.88);cursor:progress}
    <button type="button" class="employee-tab" id="employeeCreateTab" data-employee-tab="create" aria-selected="false"><svg class="employee-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg><span>Thêm nhân viên</span></button>
   </nav>
   <section class="employee-panel" id="employeeListPanel">
-   <div class="employee-section-head"><h3>Danh sách tài khoản</h3><span class="employee-active-count" id="employeeActiveCount">Đang tải...</span></div>
-   <div class="employee-tools"><input id="employeeSearch" type="search" placeholder="Tìm theo tên hoặc email..." aria-label="Tìm nhân viên"><div class="employee-filter" id="employeeFilters"><button type="button" class="active" data-employee-filter="all">Tất cả</button><button type="button" data-employee-filter="active">Đang hoạt động</button><button type="button" data-employee-filter="locked">Đã khóa</button></div></div>
+   <div class="employee-section-head"><h3>Danh sách tài khoản</h3></div><div class="employee-count-grid"><div class="employee-count-card"><small>Đang hoạt động</small><strong id="employeeActiveCount">—</strong></div><div class="employee-count-card locked"><small>Đã khóa</small><strong id="employeeLockedCount">—</strong></div></div>
+   <div class="employee-tools"><input id="employeeSearch" type="search" placeholder="Tìm theo tên hoặc email..." aria-label="Tìm nhân viên"><div class="employee-filter" id="employeeFilters"><button type="button" data-employee-filter="all">Tất cả</button><button type="button" class="active" data-employee-filter="active">Đang hoạt động</button><button type="button" data-employee-filter="locked">Đã khóa</button></div></div>
    <div id="employeeList"><div class="employee-empty">Đang tải danh sách...</div></div>
   </section>
   <section class="employee-panel hidden" id="employeeCreatePanel">
@@ -987,7 +998,7 @@ button[aria-busy="true"]{filter:brightness(.88);cursor:progress}
     <div class="field"><label for="newEmployeePassword">Mật khẩu ban đầu</label><input id="newEmployeePassword" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự"></div>
    </div>
    <label class="employee-show-password"><input type="checkbox" id="employeeShowPassword"> Hiện mật khẩu</label>
-   <div class="employee-info"><b>ⓘ Lưu ý về email</b><p>Nếu email thuộc nhân viên cũ đã khóa, hệ thống sẽ tự xử lý để tạo tài khoản mới riêng biệt. Lịch sử của nhân viên cũ vẫn được giữ nguyên.</p><p>Nếu email đang thuộc tài khoản hoạt động, hệ thống sẽ báo lỗi và không tạo trùng.</p></div>
+   <div class="employee-info"><b>ⓘ Lưu ý</b><p>Email đã từng gắn với tài khoản nhân viên cũ không được sử dụng lại, kể cả tài khoản đã khóa.</p><p>Nếu nhân viên cũ quay lại, hãy mở khóa tài khoản cũ. Tài khoản mới có lịch sử riêng, không sao chép lịch sử của người khác.</p></div>
    <div class="actions"><button type="submit" id="createEmployeeButton">Tạo tài khoản nhân viên</button></div><p class="employee-error" id="employeeFormError" aria-live="polite"></p></form>
   </section>
  </div>
@@ -1373,7 +1384,7 @@ function exportStocktake(){
  document.addEventListener('touchcancel',reset,{passive:true});
 })();
 
-let employeeRows=[],employeeFilter='all',employeeScrollTop=0;
+let employeeRows=[],employeeFilter='active',employeeScrollTop=0,employeeAccessMonitor=null,employeeAccessCheckRunning=false;
 async function employeeAdminCall(payload){
  const {data,error}=await sb.functions.invoke('employee-admin',{body:payload});
  if(error){
@@ -1386,22 +1397,38 @@ async function employeeAdminCall(payload){
 }
 function renderEmployeeList(){
  const q=String($('employeeSearch')?.value||'').trim().toLocaleLowerCase('vi-VN');
- const activeCount=employeeRows.filter(x=>x.status==='active').length;
- $('employeeActiveCount').textContent=activeCount+' đang hoạt động';
- const rows=employeeRows.filter(x=>(employeeFilter==='all'||(employeeFilter==='active'?x.status==='active':x.status!=='active'))&&(!q||String(x.full_name||'').toLocaleLowerCase('vi-VN').includes(q)||String(x.username||'').toLocaleLowerCase('vi-VN').includes(q)));
- $('employeeList').innerHTML=rows.length?rows.map(x=>`<div class="employee-row"><div class="employee-row-main"><strong>${esc(x.full_name||'Chưa có tên')}</strong><small>Email: <b>${esc(x.username)}</b></small><span class="employee-status ${x.status==='active'?'active':'locked'}">${x.status==='active'?'Đang hoạt động':'Đã khóa'}</span></div><div class="employee-row-actions">${x.status==='active'?'<button type="button" class="danger" data-employee-lock="'+esc(x.user_id)+'">Khóa tài khoản</button>':''}${x.status==='locked'?'<button type="button" class="secondary" data-employee-lock="'+esc(x.user_id)+'">Đảm bảo khóa</button>':''}</div></div>`).join(''):'<div class="employee-empty">Không tìm thấy nhân viên phù hợp.</div>';
+ const rows=employeeRows.filter(x=>!q||String(x.full_name||'').toLocaleLowerCase('vi-VN').includes(q)||String(x.username||'').toLocaleLowerCase('vi-VN').includes(q));
+ $('employeeList').innerHTML=rows.length?rows.map(x=>{
+  const statusClass=x.status==='active'?'active':x.status==='locked'?'locked':'archived';
+  const statusLabel=x.status==='active'?'Đang hoạt động':x.status==='locked'?'Đã khóa':'Đã lưu trữ';
+  const action=x.status==='active'
+   ?'<button type="button" class="danger" data-employee-lock="'+esc(x.user_id)+'">Khóa tài khoản</button>'
+   :x.status==='locked'
+    ?'<button type="button" class="good" data-employee-unlock="'+esc(x.user_id)+'">Mở khóa tài khoản</button>'
+    :'';
+  const note=x.status==='locked'?'<span class="employee-row-note">Lịch sử cũ vẫn được giữ nguyên. Phiên đăng nhập đã bị thu hồi.</span>':x.status==='reused'?'<span class="employee-row-note">Hồ sơ cũ được lưu trữ từ trước; lịch sử vẫn được giữ nguyên.</span>':'';
+  return '<div class="employee-row '+(x.status==='reused'?'employee-row-archived':'')+'"><div class="employee-row-main"><strong>'+esc(x.full_name||'Chưa có tên')+'</strong><small>Email: <b>'+esc(x.username)+'</b></small><span class="employee-status '+statusClass+'">'+statusLabel+'</span>'+note+'</div><div class="employee-row-actions">'+action+'</div></div>';
+ }).join(''):'<div class="employee-empty">Không tìm thấy nhân viên phù hợp.</div>';
 }
-async function loadEmployeeRows(){
+async function loadEmployeeRows(filter=employeeFilter){
  $('employeeList').innerHTML='<div class="employee-empty">Đang tải danh sách...</div>';
- const data=await employeeAdminCall({action:'list'});employeeRows=Array.isArray(data.employees)?data.employees:[];
+ const data=await employeeAdminCall({action:'list',status:filter});
+ employeeRows=Array.isArray(data.employees)?data.employees:[];
+ $('employeeActiveCount').textContent=String(data.active_count??'—');
+ $('employeeLockedCount').textContent=String(data.locked_count??'—');
  renderEmployeeList();
+}
+function setEmployeeFilter(filter){
+ employeeFilter=filter;
+ $('employeeFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.employeeFilter===filter));
+ loadEmployeeRows(filter).catch(e=>{$('employeeList').innerHTML='<div class="employee-empty">'+esc(e.message)+'</div>';});
 }
 function openEmployeeManager(){
  if(!isManager)return;
  employeeScrollTop=window.scrollY;
  document.body.dataset.employeeScrollLock='1';document.body.style.position='fixed';document.body.style.top=(-employeeScrollTop)+'px';document.body.style.left='0';document.body.style.right='0';document.body.style.width='100%';document.body.style.overflow='hidden';
  $('employeeManagerOverlay').classList.remove('hidden');$('employeeFormError').textContent='';setEmployeeTab('list');
- loadEmployeeRows().catch(e=>$('employeeList').innerHTML='<div class="employee-empty">'+esc(e.message)+'</div>');
+ $('employeeSearch').value='';setEmployeeFilter('active');
  $('closeEmployeeManager').focus();
 }
 function closeEmployeeManager(){
@@ -1419,32 +1446,66 @@ function setEmployeeTab(tab){
  $('employeeListTab').setAttribute('aria-selected',String(listOn));
  $('employeeCreateTab').setAttribute('aria-selected',String(!listOn));
  $('employeeFormError').textContent='';
- // Không tự focus ô nhập khi đổi tab để tránh bàn phím iOS che/chặn thao tác điều hướng.
 }
-$('employeeListTab').addEventListener('click',e=>{
- e.preventDefault();
- setEmployeeTab('list');
-});
-$('employeeCreateTab').addEventListener('click',e=>{
- e.preventDefault();
- setEmployeeTab('create');
-});
+$('employeeListTab').addEventListener('click',e=>{e.preventDefault();setEmployeeTab('list');});
+$('employeeCreateTab').addEventListener('click',e=>{e.preventDefault();setEmployeeTab('create');});
 $('employeeShowPassword').addEventListener('change',e=>{$('newEmployeePassword').type=e.target.checked?'text':'password';});
 $('employeeSearch').addEventListener('input',renderEmployeeList);
-$('employeeFilters').addEventListener('click',e=>{const b=e.target.closest('[data-employee-filter]');if(!b)return;employeeFilter=b.dataset.employeeFilter;$('employeeFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderEmployeeList();});
+$('employeeFilters').addEventListener('click',e=>{const b=e.target.closest('[data-employee-filter]');if(!b||b.dataset.employeeFilter===employeeFilter)return;setEmployeeFilter(b.dataset.employeeFilter);});
 $('employeeList').addEventListener('click',async e=>{
-  const lock=e.target.closest('[data-employee-lock]');
- if(lock){if(!confirm('Khóa tài khoản này? Nhân viên sẽ không thể đăng nhập bằng tài khoản này nữa.'))return;try{await employeeAdminCall({action:'lock',user_id:lock.dataset.employeeLock});await loadEmployeeRows();}catch(err){notify('Không khóa được tài khoản: '+err.message);}return;}
+ const lock=e.target.closest('[data-employee-lock]');
+ if(lock){
+  if(!confirm('Khóa tài khoản này? Nhân viên sẽ bị đăng xuất và mất quyền truy cập trên tất cả thiết bị ngay lập tức. Lịch sử lấy hàng vẫn được giữ nguyên.'))return;
+  lock.disabled=true;
+  try{await employeeAdminCall({action:'lock',user_id:lock.dataset.employeeLock});notify('Đã khóa tài khoản và thu hồi các phiên đăng nhập.');await loadEmployeeRows(employeeFilter);}
+  catch(err){notify('Không khóa được tài khoản: '+err.message);lock.disabled=false;}
+  return;
+ }
+ const unlock=e.target.closest('[data-employee-unlock]');
+ if(unlock){
+  if(!confirm('Mở khóa tài khoản cũ này? Nhân viên có thể đăng nhập lại bằng email và mật khẩu cũ. Lịch sử trước đây vẫn được giữ nguyên.'))return;
+  unlock.disabled=true;
+  try{await employeeAdminCall({action:'unlock',user_id:unlock.dataset.employeeUnlock});notify('Đã mở khóa tài khoản.');await loadEmployeeRows(employeeFilter);}
+  catch(err){notify('Không mở khóa được tài khoản: '+err.message);unlock.disabled=false;}
+ }
 });
 $('employeeCreateForm').addEventListener('submit',async e=>{
  e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const btn=$('createEmployeeButton');btn.disabled=true;$('employeeFormError').textContent='Đang tạo tài khoản...';
- try{await employeeAdminCall({action:'create',...d});e.target.reset();$('employeeShowPassword').checked=false;$('newEmployeePassword').type='password';await loadEmployeeRows();setEmployeeTab('list');$('employeeFormError').textContent='';notify('Đã tạo tài khoản nhân viên thành công.');}
- catch(err){$('employeeFormError').textContent=err.message;}
+ try{
+  await employeeAdminCall({action:'create',...d});
+  e.target.reset();$('employeeShowPassword').checked=false;$('newEmployeePassword').type='password';
+  employeeFilter='active';$('employeeFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.employeeFilter==='active'));
+  setEmployeeTab('list');
+  await loadEmployeeRows('active');
+  $('employeeFormError').textContent='';
+  notify('Đã tạo tài khoản nhân viên thành công.');
+ }catch(err){$('employeeFormError').textContent=err.message;}
  finally{btn.disabled=false;}
 });
+async function checkEmployeeSessionStatus(){
+ if(!sb||!currentUser||employeeAccessCheckRunning)return;
+ employeeAccessCheckRunning=true;
+ try{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return;
+  const {data,error}=await sb.functions.invoke('employee-admin',{body:{action:'session-check'}});
+  if(!error&&data?.active===false){
+   if(employeeAccessMonitor){clearInterval(employeeAccessMonitor);employeeAccessMonitor=null;}
+   await sb.auth.signOut({scope:'local'});
+   $('authMsg').textContent='Tài khoản đã bị khóa. Vui lòng liên hệ quản lý.';
+  }
+ }catch(_){}
+ finally{employeeAccessCheckRunning=false;}
+}
+function startEmployeeAccessMonitor(){
+ if(employeeAccessMonitor)clearInterval(employeeAccessMonitor);
+ checkEmployeeSessionStatus();
+ employeeAccessMonitor=setInterval(checkEmployeeSessionStatus,8000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkEmployeeSessionStatus();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('employeeManagerOverlay').classList.contains('hidden'))closeEmployeeManager();});
-async function start(){if(!window.APP_CONFIG||!APP_CONFIG.url||!APP_CONFIG.anonKey||APP_CONFIG.url.includes('YOUR_')){$('setup').classList.remove('hidden');return}sb=window.supabase.createClient(APP_CONFIG.url,APP_CONFIG.anonKey);let {data:{session}}=await sb.auth.getSession();if(session)await showApp(session);sb.auth.onAuthStateChange(async(_e,s)=>{if(s)await showApp(s);else{$('app').classList.add('hidden');$('userBar').classList.add('hidden');$('logout').classList.add('hidden');$('notificationBellWrap').classList.add('hidden');$('auth').classList.remove('hidden')}});$('loginForm').onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));$('authMsg').textContent='Đang đăng nhập...';let {data,error}=await sb.functions.invoke('employee-admin',{body:{action:'login',email:d.email,password:d.password}});if(error||data?.error||!data?.session){$('authMsg').textContent=data?.error||error?.message||'Không đăng nhập được.';return;}const {error:setError}=await sb.auth.setSession(data.session);$('authMsg').textContent=setError?setError.message:''}}
-async function showApp(session){currentUser=session.user;$('notificationBellWrap').classList.remove('hidden');if(!String(currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||'').trim()){let entered=prompt('Lần đầu đăng nhập: vui lòng nhập tên hiển thị của bạn. Tên này sẽ xuất hiện trong ghi chú và lịch sử lấy hàng:');if(entered===null||!entered.trim()){await sb.auth.signOut();notify('Bạn cần nhập tên để sử dụng hệ thống.');return}let {data,error:updateError}=await sb.auth.updateUser({data:{full_name:entered.trim()}});if(updateError){notify('Không lưu được tên: '+updateError.message);return}currentUser=data.user||currentUser;}let {data:role,error}=await sb.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();if(error)return notify('Không đọc được quyền tài khoản: '+error.message);isManager=role?.role==='manager';$('auth').classList.add('hidden');$('setup').classList.add('hidden');$('app').classList.remove('hidden');$('userBar').classList.remove('hidden');$('userName').textContent=displayName();$('userEmail').textContent=currentUser.user_metadata?.employee_username?'Tài khoản nhân viên':(currentUser.email||'');$('logout').classList.remove('hidden');renderUserAvatar();document.querySelectorAll('.manager-only').forEach(x=>x.classList.toggle('hidden',!isManager));try{await loadAll()}catch(e){notify('Không tải được dữ liệu: '+e.message)}}start();
+async function start(){if(!window.APP_CONFIG||!APP_CONFIG.url||!APP_CONFIG.anonKey||APP_CONFIG.url.includes('YOUR_')){$('setup').classList.remove('hidden');return}sb=window.supabase.createClient(APP_CONFIG.url,APP_CONFIG.anonKey);let {data:{session}}=await sb.auth.getSession();if(session)await showApp(session);sb.auth.onAuthStateChange(async(_e,s)=>{if(s)await showApp(s);else{if(employeeAccessMonitor){clearInterval(employeeAccessMonitor);employeeAccessMonitor=null;}currentUser=null;isManager=false;$('app').classList.add('hidden');$('userBar').classList.add('hidden');$('logout').classList.add('hidden');$('notificationBellWrap').classList.add('hidden');$('auth').classList.remove('hidden')}});$('loginForm').onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));$('authMsg').textContent='Đang đăng nhập...';let {data,error}=await sb.functions.invoke('employee-admin',{body:{action:'login',email:d.email,password:d.password}});if(error||data?.error||!data?.session){$('authMsg').textContent=data?.error||error?.message||'Không đăng nhập được.';return;}const {error:setError}=await sb.auth.setSession(data.session);$('authMsg').textContent=setError?setError.message:''}}
+async function showApp(session){currentUser=session.user;$('notificationBellWrap').classList.remove('hidden');if(!String(currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||'').trim()){let entered=prompt('Lần đầu đăng nhập: vui lòng nhập tên hiển thị của bạn. Tên này sẽ xuất hiện trong ghi chú và lịch sử lấy hàng:');if(entered===null||!entered.trim()){await sb.auth.signOut();notify('Bạn cần nhập tên để sử dụng hệ thống.');return}let {data,error:updateError}=await sb.auth.updateUser({data:{full_name:entered.trim()}});if(updateError){notify('Không lưu được tên: '+updateError.message);return}currentUser=data.user||currentUser;}let {data:role,error}=await sb.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();if(error)return notify('Không đọc được quyền tài khoản: '+error.message);isManager=role?.role==='manager';$('auth').classList.add('hidden');$('setup').classList.add('hidden');$('app').classList.remove('hidden');$('userBar').classList.remove('hidden');$('userName').textContent=displayName();$('userEmail').textContent=currentUser.user_metadata?.employee_username?'Tài khoản nhân viên':(currentUser.email||'');$('logout').classList.remove('hidden');renderUserAvatar();document.querySelectorAll('.manager-only').forEach(x=>x.classList.toggle('hidden',!isManager));try{await loadAll();startEmployeeAccessMonitor()}catch(e){notify('Không tải được dữ liệu: '+e.message)}}start();
 
 /* Đồng bộ chiều cao các thanh điều hướng cố định để không chồng lấp */
 (function(){

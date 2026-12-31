@@ -18,12 +18,16 @@ const normalize = (v: unknown) => String(v ?? "").trim().toLowerCase();
 const cleanName = (v: unknown) => String(v ?? "").trim().replace(/\s+/g, " ");
 const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length <= 254;
 
-async function managerFromRequest(req: Request) {
+async function userFromRequest(req: Request) {
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) throw new Error("UNAUTHORIZED");
-  const client = createClient(url, anonKey, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false } });
+  const client = createClient(url, anonKey, { global: { headers: { Authorization: \`Bearer \${token}\` } }, auth: { persistSession: false } });
   const { data: { user }, error } = await client.auth.getUser(token);
   if (error || !user) throw new Error("UNAUTHORIZED");
+  return user;
+}
+async function managerFromRequest(req: Request) {
+  const user = await userFromRequest(req);
   const { data: role } = await admin.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
   if (role?.role !== "manager") throw new Error("MANAGER_ONLY");
   return user;
@@ -69,17 +73,38 @@ Deno.serve(async (req) => {
       }
       return reply({ session: data.session });
     }
+    if (action === "session-check") {
+      const user = await userFromRequest(req);
+      const { data: profile, error } = await admin.from("employee_profiles").select("status").eq("user_id", user.id).maybeSingle();
+      if (error) throw error;
+      return reply({ active: profile?.status === "active" });
+    }
     const actor = await managerFromRequest(req);
     if (action === "list") {
-      const { data, error } = await admin.from("employee_profiles")
-        .select("user_id,username,full_name,status,created_at").order("created_at", { ascending: false });
+      const requestedStatus = String(body.status || "active");
+      if (!["active", "locked", "all"].includes(requestedStatus)) return reply({ error: "Bộ lọc không hợp lệ." }, 400);
+      const [activeCountResult, lockedCountResult] = await Promise.all([
+        admin.from("employee_profiles").select("user_id", { count: "exact", head: true }).eq("status", "active"),
+        admin.from("employee_profiles").select("user_id", { count: "exact", head: true }).in("status", ["locked", "reused"]),
+      ]);
+      if (activeCountResult.error) throw activeCountResult.error;
+      if (lockedCountResult.error) throw lockedCountResult.error;
+      let query = admin.from("employee_profiles").select("user_id,username,full_name,status,created_at").order("created_at", { ascending: false });
+      if (requestedStatus === "active") query = query.eq("status", "active");
+      else if (requestedStatus === "locked") query = query.in("status", ["locked", "reused"]);
+      else query = query.in("status", ["active", "locked", "reused"]);
+      const { data, error } = await query;
       if (error) throw error;
       const ids = (data || []).map((x: { user_id: string }) => x.user_id);
-      if (!ids.length) return reply({ employees: [] });
+      if (!ids.length) return reply({ employees: [], active_count: activeCountResult.count || 0, locked_count: lockedCountResult.count || 0 });
       const { data: roles, error: roleError } = await admin.from("user_roles").select("user_id,role").in("user_id", ids);
       if (roleError) throw roleError;
       const employeeIds = new Set((roles || []).filter((x: { role: string }) => x.role === "employee").map((x: { user_id: string }) => x.user_id));
-      return reply({ employees: (data || []).filter((x: { user_id: string }) => employeeIds.has(x.user_id)) });
+      return reply({
+        employees: (data || []).filter((x: { user_id: string }) => employeeIds.has(x.user_id)),
+        active_count: activeCountResult.count || 0,
+        locked_count: lockedCountResult.count || 0,
+      });
     }
     if (action === "create") {
       const email = normalize(body.email), fullName = cleanName(body.full_name), password = String(body.password || "");
@@ -104,12 +129,29 @@ Deno.serve(async (req) => {
       if (!["active", "locked"].includes(profile.status)) return reply({ error: "Tài khoản không thể khóa ở trạng thái hiện tại." }, 409);
       const { data: targetRole } = await admin.from("user_roles").select("role").eq("user_id", userId).maybeSingle();
       if (targetRole?.role !== "employee") return reply({ error: "Chỉ có thể khóa tài khoản nhân viên." }, 403);
-      // Lock the profile first so login and existing sessions are denied by the app's RLS gate.
-      // The action is idempotent: if Auth banning fails, it can be retried for a locked profile.
+      // The database trigger deletes every Auth session. The RLS session_id gate
+      // immediately blocks already-issued JWTs on every device.
       const { error: updateError } = await admin.from("employee_profiles").update({ status: "locked" }).eq("user_id", userId);
       if (updateError) throw updateError;
       const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
       if (banError) throw banError;
+      return reply({ success: true });
+    }
+    if (action === "unlock") {
+      const userId = String(body.user_id || "");
+      if (!userId || userId === actor.id) return reply({ error: "Không thể mở khóa tài khoản đang đăng nhập." }, 400);
+      const { data: profile, error } = await admin.from("employee_profiles").select("user_id,status").eq("user_id", userId).maybeSingle();
+      if (error || !profile) return reply({ error: "Không tìm thấy nhân viên." }, 404);
+      if (profile.status !== "locked") return reply({ error: "Chỉ có thể mở khóa tài khoản đang ở trạng thái đã khóa." }, 409);
+      const { data: targetRole } = await admin.from("user_roles").select("role").eq("user_id", userId).maybeSingle();
+      if (targetRole?.role !== "employee") return reply({ error: "Chỉ có thể mở khóa tài khoản nhân viên." }, 403);
+      const { error: unbanError } = await admin.auth.admin.updateUserById(userId, { ban_duration: "none" });
+      if (unbanError) throw unbanError;
+      const { error: updateError } = await admin.from("employee_profiles").update({ status: "active" }).eq("user_id", userId);
+      if (updateError) {
+        await admin.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
+        throw updateError;
+      }
       return reply({ success: true });
     }
     return reply({ error: "UNKNOWN_ACTION" }, 400);
