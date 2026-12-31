@@ -56,19 +56,18 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const action = String(body?.action || "");
     if (action === "login") {
-      const username = normalize(body.username);
+      const email = normalize(body.email);
       const password = String(body.password || "");
-      if (!username || !password) return reply({ error: "Vui lòng nhập tên đăng nhập và mật khẩu." }, 400);
-      // A username may have historical profiles with status "reused".
-      // Only the current active identity is eligible to sign in.
-      const { data: profile, error: profileError } = await admin.from("employee_profiles")
-        .select("user_id,status").eq("username", username).eq("status", "active").maybeSingle();
-      if (profileError || !profile) return reply({ error: "Tên đăng nhập hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa." }, 401);
-      const { data: authUser, error: getError } = await admin.auth.admin.getUserById(profile.user_id);
-      if (getError || !authUser.user?.email) return reply({ error: "Tài khoản không thể đăng nhập." }, 401);
+      if (!email || !password) return reply({ error: "Vui lòng nhập email và mật khẩu." }, 400);
       const client = createClient(url, anonKey, { auth: { persistSession: false } });
-      const { data, error } = await client.auth.signInWithPassword({ email: authUser.user.email, password });
-      if (error || !data.session) return reply({ error: "Tên đăng nhập hoặc mật khẩu không đúng." }, 401);
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      if (error || !data.user || !data.session) return reply({ error: "Email hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa." }, 401);
+      const { data: profile, error: profileError } = await admin.from("employee_profiles")
+        .select("status").eq("user_id", data.user.id).maybeSingle();
+      if (profileError || !profile || profile.status !== "active") {
+        await client.auth.signOut();
+        return reply({ error: "Email hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa." }, 401);
+      }
       return reply({ session: data.session });
     }
     const actor = await managerFromRequest(req);
