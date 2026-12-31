@@ -86,8 +86,14 @@ Deno.serve(async (req) => {
       if (!emailOk(email)) return reply({ error: "Vui lòng nhập địa chỉ email hợp lệ." }, 400);
       if (fullName.length < 2 || fullName.length > 80) return reply({ error: "Tên nhân viên cần từ 2 đến 80 ký tự." }, 400);
       if (password.length < 8) return reply({ error: "Mật khẩu cần ít nhất 8 ký tự." }, 400);
-      const { data: exists } = await admin.from("employee_profiles").select("user_id").eq("username", email).in("status", ["active","locked"]).maybeSingle();
-      if (exists) return reply({ error: "Email này đang được sử dụng." }, 409);
+      // Email đã từng gắn với bất kỳ hồ sơ nhân viên nào đều không được cấp lại,
+      // kể cả hồ sơ đã khóa hoặc hồ sơ cũ được đánh dấu reused từ phiên bản trước.
+      const { data: existingProfiles, error: profileLookupError } = await admin
+        .from("employee_profiles").select("user_id").eq("username", email).limit(1);
+      if (profileLookupError) throw profileLookupError;
+      if (existingProfiles?.length) {
+        return reply({ error: "Email này đã được sử dụng trước đây. Vui lòng nhập một email khác." }, 409);
+      }
       return reply({ employee: await createIdentity(email, fullName, password) }, 201);
     }
     if (action === "lock") {
@@ -105,68 +111,6 @@ Deno.serve(async (req) => {
       const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: "876000h" });
       if (banError) throw banError;
       return reply({ success: true });
-    }
-    if (action === "reuse") {
-      const userId = String(body.user_id || "");
-      const email = normalize(body.email), fullName = cleanName(body.full_name), password = String(body.password || "");
-      const { data: old, error } = await admin.from("employee_profiles").select("user_id,username,status").eq("user_id", userId).maybeSingle();
-      if (error || !old || !["locked", "reused"].includes(old.status)) return reply({ error: "Chỉ có thể dùng lại email của hồ sơ nhân viên đã khóa hoặc đã tái sử dụng." }, 409);
-      const { data: oldRole } = await admin.from("user_roles").select("role").eq("user_id", userId).maybeSingle();
-      if (oldRole?.role !== "employee") return reply({ error: "Chỉ có thể tái sử dụng tài khoản nhân viên." }, 403);
-      if (!emailOk(email) || fullName.length < 2 || fullName.length > 80 || password.length < 8)
-        return reply({ error: "Kiểm tra email, tên nhân viên và mật khẩu (ít nhất 8 ký tự)." }, 400);
-
-      // If the requested email belongs to a retired employee, move that old Auth
-      // identity to a private archival address. Its user_id and all history remain intact.
-      const { data: emailOwner, error: ownerError } = await admin.from("employee_profiles")
-        .select("user_id,status").eq("username", email).maybeSingle();
-      if (ownerError) throw ownerError;
-      let archivedUserId: string | null = null;
-      let archivedEmail: string | null = null;
-      let archiveAddress: string | null = null;
-      if (emailOwner) {
-        if (!["locked", "reused"].includes(emailOwner.status)) {
-          return reply({ error: "Email này đang thuộc tài khoản còn hoạt động. Hãy dùng email khác." }, 409);
-        }
-        const { data: oldAuth, error: authReadError } = await admin.auth.admin.getUserById(emailOwner.user_id);
-        if (authReadError || !oldAuth.user?.email || !oldAuth.user.banned_until || new Date(oldAuth.user.banned_until).getTime() <= Date.now()) {
-          return reply({ error: "Email này thuộc tài khoản chưa được khóa hoàn toàn. Không thể dùng lại." }, 409);
-        }
-        archivedUserId = emailOwner.user_id;
-        archivedEmail = oldAuth.user.email;
-        const projectRef = new URL(url).hostname.split(".")[0];
-        archiveAddress = `archived.${emailOwner.user_id.replace(/-/g, "")}@${projectRef}.supabase.co`;
-        const { error: moveError } = await admin.auth.admin.updateUserById(emailOwner.user_id, {
-          email: archiveAddress, email_confirm: true,
-        });
-        if (moveError) throw moveError;
-      } else {
-        // Auth may contain an identity without an employee profile. Never take over that email.
-        const { data: users, error: usersError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-        if (usersError) throw usersError;
-        if ((users.users || []).some((u: { email?: string }) => normalize(u.email) === email)) {
-          return reply({ error: "Email này đã được đăng ký trong hệ thống. Vui lòng dùng email khác." }, 409);
-        }
-      }
-
-      const wasLocked = old.status === "locked";
-      if (wasLocked) {
-        const { error: retireError } = await admin.from("employee_profiles").update({ status: "reused" }).eq("user_id", userId);
-        if (retireError) {
-          if (archivedUserId && archivedEmail) await admin.auth.admin.updateUserById(archivedUserId, { email: archivedEmail, email_confirm: true });
-          throw retireError;
-        }
-      }
-      try {
-        const employee = await createIdentity(email, fullName, password);
-        return reply({ employee }, 201);
-      } catch (e) {
-        if (wasLocked) await admin.from("employee_profiles").update({ status: "locked" }).eq("user_id", userId);
-        if (archivedUserId && archivedEmail) {
-          await admin.auth.admin.updateUserById(archivedUserId, { email: archivedEmail, email_confirm: true });
-        }
-        throw e;
-      }
     }
     return reply({ error: "UNKNOWN_ACTION" }, 400);
   } catch (e) {
