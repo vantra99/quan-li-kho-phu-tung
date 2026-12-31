@@ -1558,15 +1558,79 @@ $('backToLoginFromForgot').addEventListener('click',()=>{$('forgotPasswordSectio
 $('forgotPasswordForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('forgotPasswordEmail').value.trim().toLowerCase(),btn=$('sendRecoveryEmail'),msg=$('forgotPasswordMsg');btn.disabled=true;btn.textContent='Đang gửi...';msg.textContent='';try{const {data,error}=await sb.functions.invoke('employee-admin',{body:{action:'request-manager-recovery',email}});if(error)throw error;if(data?.error)throw new Error(data.error);msg.textContent=data?.message||'Nếu email thuộc tài khoản quản lý hợp lệ, hướng dẫn khôi phục sẽ được gửi đến hộp thư của bạn.';}catch(err){msg.textContent='Chưa gửi được yêu cầu. Vui lòng thử lại sau hoặc liên hệ người quản trị hệ thống.';}finally{btn.disabled=false;btn.textContent='Gửi liên kết khôi phục';}});
 $('recoveryPasswordForm').addEventListener('submit',async e=>{e.preventDefault();const next=$('recoveryNewPassword').value,confirm=$('recoveryConfirmPassword').value,msg=$('recoveryPasswordMsg'),btn=$('saveRecoveryPassword');if(next.length<8){msg.textContent='Mật khẩu mới phải có ít nhất 8 ký tự.';return;}if(next!==confirm){msg.textContent='Hai mật khẩu mới chưa trùng khớp.';return;}btn.disabled=true;btn.textContent='Đang cập nhật...';msg.textContent='';try{const {data:{user},error:userError}=await sb.auth.getUser();if(userError||!user)throw new Error('Liên kết khôi phục không hợp lệ hoặc đã hết hạn.');const {data:role,error:roleError}=await sb.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();if(roleError||role?.role!=='manager')throw new Error('Liên kết này không dành cho tài khoản quản lý.');const {error}=await sb.auth.updateUser({password:next});if(error)throw error;await sb.auth.signOut({scope:'global'});$('recoveryPasswordSection').classList.add('hidden');$('auth').classList.remove('hidden');$('loginEmail').value=user.email||'';$('authMsg').textContent='Khôi phục mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.';history.replaceState(null,'',location.pathname);}catch(err){msg.textContent=err.message||'Không thể cập nhật mật khẩu. Hãy yêu cầu liên kết mới.';}finally{btn.disabled=false;btn.textContent='Xác nhận mật khẩu mới';}});
 
+async function showApp(session){
+ currentUser=session.user;
+ $('notificationBellWrap').classList.remove('hidden');
+ if(!String(currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||'').trim()){
+  let entered=prompt('Lần đầu đăng nhập: vui lòng nhập tên hiển thị của bạn. Tên này sẽ xuất hiện trong ghi chú và lịch sử lấy hàng:');
+  if(entered===null||!entered.trim()){
+   await sb.auth.signOut();
+   notify('Bạn cần nhập tên để sử dụng hệ thống.');
+   return;
+  }
+  let {data,error:updateError}=await sb.auth.updateUser({data:{full_name:entered.trim()}});
+  if(updateError){notify('Không lưu được tên: '+updateError.message);return;}
+  currentUser=data.user||currentUser;
+ }
+ let {data:role,error}=await sb.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
+ if(error){notify('Không đọc được quyền tài khoản: '+error.message);return;}
+ isManager=role?.role==='manager';
+ $('auth').classList.add('hidden');
+ $('forgotPasswordSection').classList.add('hidden');
+ $('recoveryPasswordSection').classList.add('hidden');
+ $('setup').classList.add('hidden');
+ $('app').classList.remove('hidden');
+ $('userBar').classList.remove('hidden');
+ $('userName').textContent=displayName();
+ $('userEmail').textContent=currentUser.user_metadata?.employee_username?'Tài khoản nhân viên':(currentUser.email||'');
+ $('logout').classList.remove('hidden');
+ renderUserAvatar();
+ document.querySelectorAll('.manager-only').forEach(x=>x.classList.toggle('hidden',!isManager));
+ try{await loadAll();startEmployeeAccessMonitor();}
+ catch(e){notify('Không tải được dữ liệu: '+(e?.message||e));}
+}
+
 async function start(){
  if(!window.APP_CONFIG||!APP_CONFIG.url||!APP_CONFIG.anonKey||APP_CONFIG.url.includes('YOUR_')){$('setup').classList.remove('hidden');return;}
  sb=window.supabase.createClient(APP_CONFIG.url,APP_CONFIG.anonKey);
  sb.auth.onAuthStateChange((event,session)=>{
-  if(event==='PASSWORD_RECOVERY'||(event==='INITIAL_SESSION'&&session&&isPasswordRecoveryUrl())){showRecoveryPasswordScreen();return;}
-  if(session){$('forgotPasswordSection').classList.add('hidden');$('recoveryPasswordSection').classList.add('hidden');showApp(session);}
-  else{if(employeeAccessMonitor){clearInterval(employeeAccessMonitor);employeeAccessMonitor=null;}currentUser=null;isManager=false;$('app').classList.add('hidden');$('userBar').classList.add('hidden');$('logout').classList.add('hidden');$('notificationBellWrap').classList.add('hidden');$('accountModal').classList.add('hidden');$('forgotPasswordSection').classList.add('hidden');$('recoveryPasswordSection').classList.add('hidden');$('auth').classList.remove('hidden');}
+  if(event==='PASSWORD_RECOVERY'||(event==='INITIAL_SESSION'&&session&&isPasswordRecoveryUrl())){
+   showRecoveryPasswordScreen();
+   return;
+  }
+  if(session){
+   $('forgotPasswordSection').classList.add('hidden');
+   $('recoveryPasswordSection').classList.add('hidden');
+   // Chạy xử lý phiên sau callback để tránh khóa hàng đợi Auth của Supabase.
+   setTimeout(()=>{showApp(session).catch(err=>notify('Không thể mở ứng dụng: '+(err?.message||err)));},0);
+  }else{
+   if(employeeAccessMonitor){clearInterval(employeeAccessMonitor);employeeAccessMonitor=null;}
+   currentUser=null;isManager=false;
+   $('app').classList.add('hidden');$('userBar').classList.add('hidden');
+   $('logout').classList.add('hidden');$('notificationBellWrap').classList.add('hidden');
+   $('accountModal').classList.add('hidden');
+   $('forgotPasswordSection').classList.add('hidden');$('recoveryPasswordSection').classList.add('hidden');
+   $('auth').classList.remove('hidden');
+  }
  });
- $('loginForm').onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));$('authMsg').textContent='Đang đăng nhập...';let {data,error}=await sb.functions.invoke('employee-admin',{body:{action:'login',email:d.email,password:d.password}});if(error||data?.error||!data?.session){$('authMsg').textContent=data?.error||error?.message||'Không đăng nhập được.';return;}const {error:setError}=await sb.auth.setSession(data.session);$('authMsg').textContent=setError?setError.message:'';};
+ $('loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,submit=form.querySelector('button[type="submit"]');
+  const d=Object.fromEntries(new FormData(form));
+  $('authMsg').textContent='Đang đăng nhập...';
+  if(submit){submit.disabled=true;submit.textContent='Đang đăng nhập...';}
+  try{
+   const {data,error}=await sb.functions.invoke('employee-admin',{body:{action:'login',email:d.email,password:d.password}});
+   if(error)throw error;
+   if(data?.error||!data?.session)throw new Error(data?.error||'Không đăng nhập được.');
+   const {error:setError}=await sb.auth.setSession(data.session);
+   if(setError)throw setError;
+  }catch(err){
+   $('authMsg').textContent=err?.message||'Không đăng nhập được. Vui lòng thử lại.';
+  }finally{
+   if(submit){submit.disabled=false;submit.textContent='Đăng nhập';}
+  }
+ };
 }
 start();
 
