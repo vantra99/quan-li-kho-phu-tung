@@ -65,3 +65,24 @@ as $$ begin new.updated_at=now(); return new; end; $$;
 drop trigger if exists trg_employee_profiles_updated_at on public.employee_profiles;
 create trigger trg_employee_profiles_updated_at before update on public.employee_profiles
 for each row execute function public.set_employee_profile_updated_at();
+
+-- Ràng buộc trạng thái active ở tầng RLS (restrictive policy).
+-- Policy restrictive được AND với các policy hiện hữu, không cần thay thế
+-- quyền manager/employee hiện tại. Access token cũ của tài khoản bị khóa
+-- cũng không thể đọc/ghi các bảng này sau khi status chuyển thành locked.
+do $$
+declare t text;
+begin
+  foreach t in array array[
+    'parts','stock_moves','user_roles','part_notes',
+    'inventory_boxes','inventory_locations','pick_requests','part_note_reads'
+  ] loop
+    if to_regclass('public.'||t) is not null then
+      execute format('drop policy if exists employee_active_session_gate on public.%I',t);
+      execute format(
+        'create policy employee_active_session_gate on public.%I as restrictive for all to authenticated using (public.current_user_is_active_employee()) with check (public.current_user_is_active_employee())',
+        t
+      );
+    end if;
+  end loop;
+end $$;
