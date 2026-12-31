@@ -22,18 +22,17 @@ Gói được tạo từ mã nguồn bạn cung cấp; chưa kết nối hoặc 
 
 ## Quản lý nhân viên
 
-Chức năng quản lý nhân viên đã được triển khai trên website và Supabase vào ngày 31/12/2026.
-
-- Migration `employee_management` đã áp dụng trên project Supabase hiện tại.
-- Edge Function `employee-admin` đang hoạt động; khóa tài khoản được thực thi ở Auth và RLS.
-- Tài khoản Auth hiện có được tạo tên đăng nhập từ phần trước dấu @ trong email; mật khẩu hiện tại được giữ nguyên.
-- Tài khoản mới do quản lý tạo sẽ dùng tên đăng nhập và mật khẩu do quản lý thiết lập.
-- Khi tái sử dụng tên đăng nhập đã khóa, hệ thống tạo Auth identity mới; hồ sơ và lịch sử của nhân viên cũ được giữ lại.
+- Đăng nhập bằng email và mật khẩu.
+- Quản lý có thể tạo tài khoản nhân viên mới bằng tên, email riêng và mật khẩu ban đầu.
+- Email đã từng được gắn với hồ sơ nhân viên, kể cả tài khoản đã khóa, không được cấp lại.
+- Khi nhân viên nghỉ việc, khóa tài khoản; hồ sơ và lịch sử giao dịch cũ vẫn được giữ nguyên.
+- Người mới vào phải được cấp một email khác. Không có chức năng tái sử dụng email.
+- Khóa tài khoản được thực thi ở Auth và RLS để chặn đăng nhập mới và quyền truy cập dữ liệu.
 
 ### Vận hành và bảo mật
 
 - Không chạy lại `supabase_setup.sql` hoặc migration `employee_management` bằng tay.
 - Không đặt `SUPABASE_SERVICE_ROLE_KEY` trong `config.js`, HTML hoặc GitHub Pages.
-- Edge Function dùng các biến môi trường mặc định của Supabase; chỉ thao tác quản trị có bearer token hợp lệ và role manager mới được chấp nhận.
+- Edge Function xác thực bearer token và role manager cho các thao tác quản trị.
 - Sau khi tạo tài khoản, quản lý nên thử đăng nhập bằng tài khoản mới trước khi bàn giao cho nhân viên.
-- Khóa tài khoản sẽ chặn đăng nhập mới và quyền truy cập dữ liệu qua RLS; không xóa hồ sơ hay lịch sử cũ.
+- Không xóa hồ sơ hoặc lịch sử cũ khi khóa tài khoản.
