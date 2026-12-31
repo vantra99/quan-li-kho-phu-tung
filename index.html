@@ -839,6 +839,7 @@ button[aria-busy="true"]{filter:brightness(.88);cursor:progress}
 .location-filter-results-head h3{margin:0;font-size:17px;overflow-wrap:anywhere}
 .location-filter-results-head .small{margin-top:3px}
 .location-filter-box-list{min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:3px}
+.location-filter-sidebar,.location-filter-layout,.location-filter-box-list{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .location-filter-box{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid #eaecf0}
 .location-filter-box-main{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .location-filter-box-part{font-size:12px;color:#667085;overflow-wrap:anywhere}
@@ -938,8 +939,37 @@ function renderLocationFilter(){
  $('locationFilterBoxes').innerHTML=selected?selected.rows.map(({box,part})=>{const color=boxColor(box.box_code);return '<div class="location-filter-box"><div class="location-filter-box-main"><span class="location-filter-box-chip" style="background:'+color[0]+';color:'+color[1]+';border-color:'+color[2]+'">'+esc(box.box_code)+'</span><span class="location-filter-box-part">Mã kho: '+esc(part.bin_code||'—')+'</span></div><span class="location-filter-box-qty">'+Number(box.quantity_remaining||0)+' '+esc(part.unit||'Cái')+'</span></div>'}).join(''):'<div class="location-filter-empty">Không có thùng còn hàng tại vị trí này.</div>';
  $('locationFilterLocations').querySelectorAll('[data-location-filter]').forEach(button=>button.addEventListener('click',()=>{selectedInventoryLocation=button.dataset.locationFilter;renderLocationFilter()}));
 }
-function openLocationFilter(){selectedInventoryLocation='';renderLocationFilter();$('locationFilterModal').classList.remove('hidden')}
-function closeLocationFilter(){$('locationFilterModal').classList.add('hidden')}
+let locationFilterScrollY=0,locationFilterBodyStyle=null;
+function lockPageScrollForLocationFilter(){
+ if(locationFilterBodyStyle!==null)return;
+ locationFilterScrollY=window.scrollY||window.pageYOffset||0;
+ locationFilterBodyStyle=document.body.getAttribute('style');
+ document.body.style.position='fixed';
+ document.body.style.top=(-locationFilterScrollY)+'px';
+ document.body.style.left='0';
+ document.body.style.right='0';
+ document.body.style.width='100%';
+ document.body.style.overflow='hidden';
+}
+function unlockPageScrollForLocationFilter(){
+ if(locationFilterBodyStyle===null)return;
+ if(locationFilterBodyStyle===null)document.body.removeAttribute('style');
+ else document.body.setAttribute('style',locationFilterBodyStyle);
+ locationFilterBodyStyle=null;
+ window.scrollTo(0,locationFilterScrollY);
+}
+function openLocationFilter(){
+ if(!$('locationFilterModal').classList.contains('hidden'))return;
+ selectedInventoryLocation='';
+ renderLocationFilter();
+ lockPageScrollForLocationFilter();
+ $('locationFilterModal').classList.remove('hidden');
+}
+function closeLocationFilter(){
+ if($('locationFilterModal').classList.contains('hidden'))return;
+ $('locationFilterModal').classList.add('hidden');
+ unlockPageScrollForLocationFilter();
+}
 $('openLocationFilter').onclick=openLocationFilter;
 $('closeLocationFilter').onclick=closeLocationFilter;
 $('locationFilterModal').addEventListener('click',e=>{if(e.target===$('locationFilterModal'))closeLocationFilter()});
