@@ -1302,14 +1302,18 @@ function exportStocktake(){
 let employeeRows=[],employeeFilter='all',employeeReuseTarget=null,employeeScrollTop=0;
 async function employeeAdminCall(payload){
  const {data,error}=await sb.functions.invoke('employee-admin',{body:payload});
- if(error)throw new Error(data?.error||error.message||'Không gọi được dịch vụ quản lý nhân viên.');
+ if(error){
+  let detail=data?.error;
+  if(!detail&&error.context&&typeof error.context.json==='function'){try{const body=await error.context.json();detail=body?.error;}catch(_){}}
+  throw new Error(detail||error.message||'Không gọi được dịch vụ quản lý nhân viên.');
+ }
  if(data?.error)throw new Error(data.error);
  return data||{};
 }
 function renderEmployeeList(){
  const q=String($('employeeSearch')?.value||'').trim().toLocaleLowerCase('vi-VN');
  const rows=employeeRows.filter(x=>(employeeFilter==='all'||x.status===employeeFilter)&&(!q||String(x.full_name||'').toLocaleLowerCase('vi-VN').includes(q)||String(x.username||'').toLocaleLowerCase('vi-VN').includes(q)));
- $('employeeList').innerHTML=rows.length?rows.map(x=>`<div class="employee-row"><div class="employee-row-main"><strong>${esc(x.full_name||'Chưa có tên')}</strong><small>Tên đăng nhập: <b>${esc(x.username)}</b></small><span class="employee-status ${esc(x.status)}">${x.status==='active'?'Đang hoạt động':x.status==='locked'?'Đã khóa':'Đã tái sử dụng'}</span></div><div class="employee-row-actions">${x.status==='active'?'<button type="button" class="danger" data-employee-lock="'+esc(x.user_id)+'">Khóa tài khoản</button>':''}${x.status==='locked'?'<button type="button" class="secondary" data-employee-lock="'+esc(x.user_id)+'">Đảm bảo khóa</button><button type="button" class="good" data-employee-reuse="'+esc(x.user_id)+'" data-username="'+esc(x.username)+'">Tái sử dụng tên đăng nhập</button>':''}</div></div>`).join(''):'<div class="employee-empty">Không tìm thấy nhân viên phù hợp.</div>';
+ $('employeeList').innerHTML=rows.length?rows.map(x=>`<div class="employee-row"><div class="employee-row-main"><strong>${esc(x.full_name||'Chưa có tên')}</strong><small>Email: <b>${esc(x.username)}</b></small><span class="employee-status ${esc(x.status)}">${x.status==='active'?'Đang hoạt động':x.status==='locked'?'Đã khóa':'Đã tái sử dụng'}</span></div><div class="employee-row-actions">${x.status==='active'?'<button type="button" class="danger" data-employee-lock="'+esc(x.user_id)+'">Khóa tài khoản</button>':''}${x.status==='locked'?'<button type="button" class="secondary" data-employee-lock="'+esc(x.user_id)+'">Đảm bảo khóa</button><button type="button" class="good" data-employee-reuse="'+esc(x.user_id)+'" data-username="'+esc(x.username)+'">Dùng lại email</button>':''}</div></div>`).join(''):'<div class="employee-empty">Không tìm thấy nhân viên phù hợp.</div>';
 }
 async function loadEmployeeRows(){
  $('employeeList').innerHTML='<div class="employee-empty">Đang tải danh sách...</div>';
