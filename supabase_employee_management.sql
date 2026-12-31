@@ -77,6 +77,8 @@ begin
     'inventory_boxes','inventory_locations','pick_requests','part_note_reads'
   ] loop
     if to_regclass('public.'||t) is not null then
+      -- Ensure the restrictive gate is actually enforced, even if a table's RLS was not enabled yet.
+      execute format('alter table public.%I enable row level security',t);
       execute format('drop policy if exists employee_active_session_gate on public.%I',t);
       execute format(
         'create policy employee_active_session_gate on public.%I as restrictive for all to authenticated using (public.current_user_is_active_employee()) with check (public.current_user_is_active_employee())',
