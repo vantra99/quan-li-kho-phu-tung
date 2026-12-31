@@ -73,7 +73,7 @@ do $$
 declare t text;
 begin
   foreach t in array array[
-    'parts','stock_moves','user_roles','part_notes',
+    'parts','stock_moves','user_roles','part_notes','notifications',
     'inventory_boxes','inventory_locations','pick_requests','part_note_reads'
   ] loop
     if to_regclass('public.'||t) is not null then
