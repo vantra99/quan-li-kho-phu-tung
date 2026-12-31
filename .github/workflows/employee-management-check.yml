@@ -38,9 +38,9 @@ jobs:
           import re
           from pathlib import Path
           source = Path("index.html").read_text(encoding="utf-8")
-          scripts = [s for s in re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", source, re.I) if s.strip()]
+          scripts = [s for s in re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", source, re.I) if s.strip()]
           if not scripts:
               raise SystemExit("No inline script found")
-          Path("/tmp/employee-management-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          Path("/tmp/employee-management-inline.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/employee-management-inline.js
