@@ -1566,6 +1566,8 @@ function openShelfMap(partId){
 function closeShelfMap(){
  if($('shelfMapModal').classList.contains('hidden'))return;
  $('shelfMapModal').classList.add('hidden');
+ $('headerWarehouseSearch').value='';
+ renderHeaderWarehouseSearch();
  if(shelfMapScrollLocked){
   if(shelfMapBodyStyle===null)document.body.removeAttribute('style');
   else document.body.setAttribute('style',shelfMapBodyStyle);
