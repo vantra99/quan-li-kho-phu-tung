@@ -35,7 +35,7 @@ def sha256_file(path):
 def query_inventory(connection):
     sql = """
         SELECT
-            p.part_code,
+            p.bin_code,
             p.oem_codes,
             p.category,
             p.shelf_quantity,
@@ -74,12 +74,12 @@ def query_inventory(connection):
                   AND active_boxes.quantity_remaining > 0
             ) AS active_count
         ) AS boxes ON TRUE
-        ORDER BY p.part_code NULLS LAST, p.name
+        ORDER BY p.bin_code NULLS LAST, p.name
     """
     # Count active boxes independently; location rows are aggregated only for display.
     sql = """
         SELECT
-            p.part_code,
+            p.bin_code,
             p.oem_codes,
             p.category,
             p.shelf_quantity,
@@ -114,7 +114,7 @@ def query_inventory(connection):
                 GROUP BY COALESCE(il.location_code, 'Chưa có vị trí')
             ) AS grouped
         ) AS locations ON TRUE
-        ORDER BY p.part_code NULLS LAST, p.name
+        ORDER BY p.bin_code NULLS LAST, p.name
     """
     with connection.cursor() as cursor:
         cursor.execute(sql)
@@ -142,7 +142,7 @@ def query_pick_history(connection):
     sql = """
         SELECT
             to_char(pr.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD HH24:MI:SS'),
-            COALESCE(p.part_code, ''),
+            COALESCE(p.bin_code, ''),
             COALESCE(NULLIF(pr.requester_name, ''), NULLIF(pr.requester_email, ''), ''),
             pr.quantity,
             CASE
