@@ -52,7 +52,7 @@ def query_inventory(connection):
                 COALESCE(
                     STRING_AGG(
                         grouped.location_code || ' (' || grouped.location_quantity::text || ')',
-                        E'\n' ORDER BY grouped.location_code
+                        chr(10) ORDER BY grouped.location_code
                     ),
                     ''
                 ) AS box_locations
@@ -100,7 +100,7 @@ def query_inventory(connection):
         LEFT JOIN LATERAL (
             SELECT STRING_AGG(
                 grouped.location_code || ' (' || grouped.location_quantity::text || ')',
-                E'\n' ORDER BY grouped.location_code
+                chr(10) ORDER BY grouped.location_code
             ) AS box_locations
             FROM (
                 SELECT
