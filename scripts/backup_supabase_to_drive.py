@@ -10,7 +10,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 import psycopg
-from google.oauth2 import service_account
+from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 from openpyxl import Workbook
@@ -18,7 +18,7 @@ from openpyxl import Workbook
 
 DB_URL = os.environ["SUPABASE_DB_URL"]
 ROOT_FOLDER_ID = os.environ["GOOGLE_DRIVE_FOLDER_ID"]
-SERVICE_ACCOUNT_INFO = json.loads(os.environ["GOOGLE_SERVICE_ACCOUNT_JSON"])
+OAUTH_TOKEN_INFO = json.loads(os.environ["GOOGLE_OAUTH_TOKEN_JSON"])
 VN_TZ = timezone(timedelta(hours=7))
 DRIVE_SCOPES = ["https://www.googleapis.com/auth/drive"]
 BACKUP_NAME_RE = re.compile(r"^Kho_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$")
@@ -209,9 +209,14 @@ def create_excel(path, backup_time, inventory_rows, history_rows, dump_hash):
 
 
 def get_drive_service():
-    credentials = service_account.Credentials.from_service_account_info(
-        SERVICE_ACCOUNT_INFO, scopes=DRIVE_SCOPES
+    credentials = Credentials.from_authorized_user_info(
+        OAUTH_TOKEN_INFO, scopes=DRIVE_SCOPES
     )
+    if not credentials.valid and credentials.refresh_token:
+        from google.auth.transport.requests import Request
+        credentials.refresh(Request())
+    if not credentials.valid:
+        raise RuntimeError("Google OAuth token is invalid or expired; check GOOGLE_OAUTH_TOKEN_JSON.")
     return build("drive", "v3", credentials=credentials, cache_discovery=False)
 
 
