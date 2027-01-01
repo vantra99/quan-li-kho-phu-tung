@@ -1296,6 +1296,8 @@ button[aria-busy="true"]{filter:brightness(.88);cursor:progress}
 .shelf-map-level{padding:13px 17px 5px;font-size:14px;font-weight:800;letter-spacing:.02em;color:#475467}
 .shelf-map-items{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;gap:7px;padding:12px 17px 18px;overflow:auto;overscroll-behavior:contain}
 .shelf-map-chip{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:5px 8px;border:1px solid #d0d5dd;border-radius:7px;background:#f9fafb;color:#344054;font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap}
+.shelf-map-entry{display:inline-flex;align-items:center;gap:5px;max-width:100%;white-space:nowrap}
+.shelf-map-arrow{display:inline-flex;align-items:center;justify-content:center;color:#98a2b3;font-size:12px;font-weight:700;line-height:1;flex:0 0 auto}
 .shelf-map-chip.is-selected{border-color:#dc2626;background:#fff1f2;color:#b42318}
 .warehouse-shelf-location-trigger{padding:0;border:0;background:transparent;color:#175cd3;font:inherit;font-weight:700;text-align:left;text-decoration:underline;text-decoration-color:#98baf0;text-underline-offset:3px;cursor:pointer}
 .warehouse-shelf-location-trigger:disabled{color:#667085;text-decoration:none;cursor:default}
@@ -1548,7 +1550,7 @@ function openShelfMap(partId){
  }).sort((a,b)=>String(a.bin_code||'').localeCompare(String(b.bin_code||''),'vi',{numeric:true,sensitivity:'base'}));
  $('shelfMapTitle').textContent='Sơ đồ vị trí kệ';
  $('shelfMapLevel').textContent=selectedLocation.label;
- $('shelfMapItems').innerHTML=sameLevel.map(item=>'<span class="shelf-map-chip'+(String(item.id)===String(selected.id)?' is-selected':'')+'">'+esc(item.bin_code||'—')+' · '+shelfQty(item)+'</span>').join('');
+ $('shelfMapItems').innerHTML=sameLevel.map((item,index)=>'<span class="shelf-map-entry">'+(index?'<span class="shelf-map-arrow" aria-hidden="true">→</span>':'')+'<span class="shelf-map-chip'+(String(item.id)===String(selected.id)?' is-selected':'')+'">'+esc(item.bin_code||'—')+' · '+shelfQty(item)+'</span></span>').join('');
  if(shelfMapScrollLocked)return;
  shelfMapScrollY=window.scrollY||window.pageYOffset||0;
  shelfMapBodyStyle=document.body.getAttribute('style');
