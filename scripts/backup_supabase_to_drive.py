@@ -132,7 +132,7 @@ def query_inventory(connection):
             box_count,
             box_locations,
             box_total,
-            (shelf_qty or 0) + (box_total or 0),
+            ((shelf_qty or 0) if is_brake else 0) + (box_total or 0),
             note or "",
         ))
     return output
