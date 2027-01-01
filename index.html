@@ -1529,7 +1529,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('locationFilterM
 /* Các hàm sơ đồ kệ chỉ đọc dữ liệu hiện có, không ghi vào Supabase. */
 function parseShelfMapLocation(value){
  const normalized=normalizeLocation(value);
- const match=normalized.match(/^KỆ\\s*(.+?)\\s*-\\s*TẦNG\\s*(.+)$/);
+ const match=normalized.match(/^KỆ\s*(.+?)\s*-\s*TẦNG\s*(.+)$/);
  if(!match)return null;
  const shelf=String(match[1]||'').trim(),level=String(match[2]||'').trim();
  if(!shelf||!level)return null;
